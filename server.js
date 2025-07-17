@@ -4,10 +4,10 @@ const dotenv = require('dotenv');
 const bodyParser = require('body-parser'); 
 const userRoutes = require('./routes/User/userRoutes');
 const productRoutes = require('./routes/Products/Product')
-
+const cors = require('cors');
 dotenv.config();
 const app = express();
-
+app.use(cors());
 app.use(express.json()); // Required to parse JSON bodies
 app.use(bodyParser.json());  // Required for POST/PUT requests
 
