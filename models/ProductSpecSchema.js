@@ -24,31 +24,34 @@ const mobileSpecSchema = new mongoose.Schema({
     biometric: String,
     aiFeatures: String,
     buildQuality: String,
-    waterResistance: String
+    waterResistance: String,
+    thumbnails:[String]
 }, { _id: false });
 
 const clothesSpecSchema = new mongoose.Schema({
-     sku: { type: String, required: true, unique: true },
+    sku: { type: String, required: true, unique: true },
     fabric: String,
     size: String,
     material: String,
     color: String,
     fitType: String,
     sleeveType: String,
-    neckType: String
+    neckType: String,
+     thumbnails:[String]
 }, { _id: false });
 
 
 const shoesSpecSchema = new mongoose.Schema({
-     sku: { type: String, required: true, unique: true },
+    sku: { type: String, required: true, unique: true },
     shoeSize: String,
     material: String,
     color: String,
-    soleType: String
+    soleType: String,
+     thumbnails:[String]
 }, { _id: false });
 
 const laptopSpecSchema = new mongoose.Schema({
-     sku: { type: String, required: true, unique: true },
+    sku: { type: String, required: true, unique: true },
     processor: String,
     ram: String,
     Memory: String,
@@ -60,7 +63,8 @@ const laptopSpecSchema = new mongoose.Schema({
     dimension: String,
     weight: String,
     resolution: String,
-    slot: String
+    slot: String,
+    thumbnails:[String]
 }, { _id: false });
 
 module.exports = {
