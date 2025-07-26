@@ -25,7 +25,17 @@ const mobileSpecSchema = new mongoose.Schema({
     aiFeatures: String,
     buildQuality: String,
     waterResistance: String,
-    thumbnails:[String]
+    thumbnails: {
+        type: [String],
+        validate: {
+            validator: function (value) {
+                return Array.isArray(value) && value.length === 4;
+            },
+            message: 'Exactly 4 thumbnail images are required.',
+        },
+        required: true
+    }
+
 }, { _id: false });
 
 const clothesSpecSchema = new mongoose.Schema({
@@ -37,7 +47,16 @@ const clothesSpecSchema = new mongoose.Schema({
     fitType: String,
     sleeveType: String,
     neckType: String,
-     thumbnails:[String]
+    thumbnails: {
+        type: [String],
+        validate: {
+            validator: function (value) {
+                return Array.isArray(value) && value.length === 4;
+            },
+            message: 'Exactly 4 thumbnail images are required.',
+        },
+        required: true
+    }
 }, { _id: false });
 
 
@@ -47,7 +66,7 @@ const shoesSpecSchema = new mongoose.Schema({
     material: String,
     color: String,
     soleType: String,
-     thumbnails:[String]
+    thumbnails:[String]
 }, { _id: false });
 
 const laptopSpecSchema = new mongoose.Schema({
@@ -64,7 +83,16 @@ const laptopSpecSchema = new mongoose.Schema({
     weight: String,
     resolution: String,
     slot: String,
-    thumbnails:[String]
+    thumbnails: {
+        type: [String],
+        validate: {
+            validator: function (value) {
+                return Array.isArray(value) && value.length === 4;
+            },
+            message: 'Exactly 4 thumbnail images are required.',
+        },
+        required: true
+    }
 }, { _id: false });
 
 module.exports = {

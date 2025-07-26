@@ -15,7 +15,7 @@ const productSchema = new mongoose.Schema({
   // Pricing & Stock
   basePrice: { type: Number, required: true },
   discount: { type: Number, default: 0 },
-  stock: { type: Number, default: 0 },
+  stock: { type: Number},
   lowstackalert: { type: Number, default: 10 },
   Retrundays: { type: Number, default: 0 },
   Shippingcharges: { type: String, default: '' }, // ✅ Only once

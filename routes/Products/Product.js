@@ -1,22 +1,33 @@
 const express = require("express");
 const router = express.Router();
 const Product = require("../../models/products"); // your Mongoose model
+const extractDescriptions = require('../../Function/extractError');
 
-// POST /api/products
+
+
 router.post("/", async (req, res) => {
   try {
     const {
-      productName, description, category, brand, basePrice, FullDesc,discount, stock, images, tags,  isActive, metaTitle,
-      metaDescription, lowstockalert, Retrundays, Shippingcharges, freeShipping, Returanable, specifications } = req.body;// category-specific spec from frontend
+      productName, description, category, brand, basePrice, FullDesc, discount, stock,
+      images, tags, isActive, metaTitle, metaDescription, lowstockalert, Retrundays,
+      Shippingcharges, freeShipping, Returanable, specifications
+    } = req.body;
+
+    // ✅ Manual pre-validation for images
+    if (!Array.isArray(images) || images.length < 1) {
+      return res.status(400).json({
+        error: 'Validation failed',
+        details: ['images must be an array of exactly 1 items']
+      });
+    }
 
     const productData = {
-      productName, description, category, brand, basePrice,FullDesc, discount, stock, images,
-      tags: Array.isArray(tags) ? tags : [], 
-      isActive: !!isActive, metaTitle, metaDescription, lowstockalert, Retrundays, Shippingcharges, freeShipping: !!freeShipping,
-      Returanable: !!Returanable
+      productName, description, category, brand, basePrice, FullDesc, discount, stock, images,
+      tags: Array.isArray(tags) ? tags : [],
+      isActive: !!isActive, metaTitle, metaDescription, lowstockalert, Retrundays,
+      Shippingcharges, freeShipping: !!freeShipping, Returanable: !!Returanable
     };
 
-    // ✅ Attach correct spec schema based on category
     switch (category?.toLowerCase()) {
       case 'mobile':
         productData.mobileSpecs = specifications;
@@ -38,13 +49,31 @@ router.post("/", async (req, res) => {
     await newProduct.save();
 
     res.status(201).json({ message: 'Product created successfully', product: newProduct });
-  } catch (err) {
-    console.error(err);
-    res.status(400).json({
-      error: 'Product creation failed',
-      details: err.message
+} catch (err) {
+  console.error(err);
+
+  if (err.name === 'ValidationError') {
+    return res.status(400).json({
+      error: 'Mongoose validation failed',
+      details: Object.values(err.errors).map(e => e.message)
     });
   }
+
+  if (err.message?.includes('Document failed validation')) {
+    const schemaErrors = extractDescriptions(err.errInfo?.details?.schemaRulesNotSatisfied);
+    return res.status(400).json({
+      error: 'MongoDB schema validation failed',
+      details: schemaErrors.length ? schemaErrors : ['Document failed validation']
+    });
+  }
+
+  return res.status(500).json({
+    error: 'Unknown error',
+    message: err.message
+  });
+}
+
+
 });
 
 
