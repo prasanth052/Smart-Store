@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const Product = require("../../models/products"); // your Mongoose model
 const extractDescriptions = require('../../Function/extractError');
-
+const ProductSpecSchema = require('../../models/ProductSpecSchema'); // your Mongoose schema
 
 
 router.post("/", async (req, res) => {
@@ -49,29 +49,29 @@ router.post("/", async (req, res) => {
     await newProduct.save();
 
     res.status(201).json({ message: 'Product created successfully', product: newProduct });
-} catch (err) {
-  console.error(err);
+  } catch (err) {
+    console.error(err);
 
-  if (err.name === 'ValidationError') {
-    return res.status(400).json({
-      error: 'Mongoose validation failed',
-      details: Object.values(err.errors).map(e => e.message)
+    if (err.name === 'ValidationError') {
+      return res.status(400).json({
+        error: 'Mongoose validation failed',
+        details: Object.values(err.errors).map(e => e.message)
+      });
+    }
+
+    if (err.message?.includes('Document failed validation')) {
+      const schemaErrors = extractDescriptions(err.errInfo?.details?.schemaRulesNotSatisfied);
+      return res.status(400).json({
+        error: 'MongoDB schema validation failed',
+        details: schemaErrors.length ? schemaErrors : ['Document failed validation']
+      });
+    }
+
+    return res.status(500).json({
+      error: 'Unknown error',
+      message: err.message
     });
   }
-
-  if (err.message?.includes('Document failed validation')) {
-    const schemaErrors = extractDescriptions(err.errInfo?.details?.schemaRulesNotSatisfied);
-    return res.status(400).json({
-      error: 'MongoDB schema validation failed',
-      details: schemaErrors.length ? schemaErrors : ['Document failed validation']
-    });
-  }
-
-  return res.status(500).json({
-    error: 'Unknown error',
-    message: err.message
-  });
-}
 
 
 });
@@ -86,17 +86,31 @@ router.get("/", async (req, res) => {
   }
 });
 
-router.get("/productfilterbyCatg", async (req, res) => {
-  try {
-    const { category } = req.query
-    if (!category) {
-      return res.status(400).json({ message: "Category is required" });
-    }
-    const users = await Product.find({ category: category });
-    res.json(users);
-  } catch (error) {
-    res.json({ message: error.message });
+
+const schemaMap = {
+  mobile: ProductSpecSchema.mobile,
+  clothes: ProductSpecSchema.clothes,
+  shoes: ProductSpecSchema.shoes,
+  laptop: ProductSpecSchema.laptop
+};
+
+router.get("/productfilterbyCatg", (req, res) => {
+  const { category } = req.query;
+
+  if (!category || !schemaMap[category.toLowerCase()]) {
+    return res.status(400).json({ message: "Invalid or missing category" });
   }
+  
+  // Get the Mongoose schema object
+  const selectedSchema = schemaMap[category.toLowerCase()];
+  console.log(selectedSchema.paths);
+
+  // Get the schema keys
+  const fieldNames = Object.keys(selectedSchema.paths).filter(
+    key => key !== '_id' && key !== '__v'
+  );
+
+  res.json(fieldNames);
 });
 
 router.post("/updateproduct", async (req, res) => {
