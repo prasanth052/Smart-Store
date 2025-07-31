@@ -103,7 +103,7 @@ router.get("/productfilterbyCatg", (req, res) => {
   
   // Get the Mongoose schema object
   const selectedSchema = schemaMap[category.toLowerCase()];
-  console.log(selectedSchema.paths);
+  
 
   // Get the schema keys
   const fieldNames = Object.keys(selectedSchema.paths).filter(
