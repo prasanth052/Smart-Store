@@ -12,14 +12,14 @@
   "author": "",
   "license": "ISC",
   "description": "",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "@vercel/ncc": "^0.38.3"
+  },
   "devDependencies": {
-    "@vercel/ncc": "^0.38.3",
     "dotenv": "^17.2.0",
     "express": "^5.1.0",
     "mongoose": "^8.16.4",
     "nodemon": "^3.1.10"
-  },
-  "dependencies": {
-    "cors": "^2.8.5"
   }
 }
