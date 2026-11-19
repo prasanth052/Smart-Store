@@ -1,0 +1,486 @@
+[
+  {
+    "_id": "68790afce4e468014453066d",
+    "productName": "Nike Hells",
+    "description": "Step into comfort with Helles Slippers.",
+    "category": "Footwear",
+    "brand": "Nike",
+    "basePrice": 5000,
+    "discount": 25,
+    "variants": [
+      {
+        "Gender": "Female",
+        "color": "Sandle",
+        "size": "8",
+        "price": 4599,
+        "stock": 50,
+        "sku": "Nike-RED-M",
+        "images": [
+          "https://images.pexels.com/photos/137603/pexels-photo-137603.jpeg?_gl=1*e68xde*_ga*MTgyOTMwNTI4OS4xNzUyNzYyNzk1*_ga_8JE65Q40S6*czE3NTI3NjI3OTUkbzEkZzEkdDE3NTI3NjI4MTckajM4JGwwJGgw"
+        ],
+        "thumbnails": [
+          "https://placehold.co/400x400?text=Nike-RED-M-1",
+          "https://placehold.co/400x400?text=Nike-RED-M-2",
+          "https://placehold.co/400x400?text=Nike-RED-M-3",
+          "https://placehold.co/400x400?text=Nike-RED-M-4"
+        ]
+      }
+    ],
+    "stock": 250,
+    "images": [
+      "https://images.pexels.com/photos/137603/pexels-photo-137603.jpeg?_gl=1*e68xde*_ga*MTgyOTMwNTI4OS4xNzUyNzYyNzk1*_ga_8JE65Q40S6*czE3NTI3NjI3OTUkbzEkZzEkdDE3NTI3NjI4MTckajM4JGwwJGgw"
+    ],
+    "tags": [
+      "Nike",
+      "Hells"
+    ],
+    "isFeatured": true,
+    "isActive": true,
+    "rating": 4.9,
+    "numReviews": 5000,
+    "metaTitle": "Buy Nike Air Max Online",
+    "metaDescription": "Best Nike for Female ultra-soft, lightweight slippers ",
+    "reviews": [],
+    "createdAt": "2025-07-17T14:38:52.864Z",
+    "updatedAt": "2025-07-17T14:38:52.864Z",
+    "finalPrice": 3750,
+    "__v": 0
+  },
+  {
+    "_id": "6878d22ea0a0a316dc6b163a",
+    "productName": "Nike Air Max",
+    "description": "Lightweight and durable running shoes.",
+    "category": "Footwear",
+    "brand": "Nike",
+    "basePrice": 3500,
+    "discount": 20,
+    "variants": [
+      {
+        "color": "Black",
+        "size": "10",
+        "price": 4599,
+        "stock": 50,
+        "sku": "NIKE-RED-M",
+        "images": [
+          "https://placehold.co/600x600?text=NIKE-RED-M-1"
+        ],
+        "thumbnails": [
+          "https://placehold.co/400x400?text=NIKE-RED-M-1",
+          "https://placehold.co/400x400?text=NIKE-RED-M-2",
+          "https://placehold.co/400x400?text=NIKE-RED-M-3",
+          "https://placehold.co/400x400?text=NIKE-RED-M-4"
+        ]
+      }
+    ],
+    "stock": 250,
+    "images": [
+      "https://placehold.co/600x600?text=Nike%20Air%20Max-1"
+    ],
+    "tags": [
+      "nike",
+      "shoes",
+      "running"
+    ],
+    "isFeatured": true,
+    "isActive": true,
+    "rating": 4.8,
+    "numReviews": 103,
+    "metaTitle": "Buy Nike Air Max Online",
+    "metaDescription": "Best Nike running shoes for men",
+    "reviews": [],
+    "createdAt": "2025-07-17T10:36:30.025Z",
+    "updatedAt": "2025-07-21T07:18:12.982Z",
+    "finalPrice": 2800,
+    "__v": 0,
+    "stockStatus": "In Stock"
+  },
+  {
+    "_id": "6878c17c02021e2e69f88e81",
+    "productName": "Nike Air Max",
+    "description": "Lightweight and durable running shoes.",
+    "category": "Footwear",
+    "brand": "Nike",
+    "basePrice": 4999,
+    "discount": 10,
+    "finalPrice": 4499,
+    "variants": [
+      {
+        "color": "Red",
+        "size": "M",
+        "price": 4599,
+        "stock": 50,
+        "sku": "NIKE-RED-M",
+        "images": [
+          "https://placehold.co/600x600?text=NIKE-RED-M-1"
+        ],
+        "thumbnails": [
+          "https://placehold.co/400x400?text=NIKE-RED-M-1",
+          "https://placehold.co/400x400?text=NIKE-RED-M-2",
+          "https://placehold.co/400x400?text=NIKE-RED-M-3",
+          "https://placehold.co/400x400?text=NIKE-RED-M-4"
+        ]
+      }
+    ],
+    "stock": 500,
+    "stockStatus": "In Stock",
+    "images": [
+      "https://placehold.co/600x600?text=Nike%20Air%20Max-1"
+    ],
+    "tags": [
+      "nike",
+      "shoes",
+      "running"
+    ],
+    "isFeatured": true,
+    "isActive": true,
+    "rating": 4.5,
+    "numReviews": 23,
+    "metaTitle": "Buy Nike Air Max Online",
+    "metaDescription": "Best Nike running shoes for men",
+    "reviews": [],
+    "createdAt": "2025-07-17T09:25:16.937Z",
+    "updatedAt": "2025-07-21T07:17:37.530Z",
+    "__v": 0
+  },
+  {
+    "_id": "6880ceced4d4afbae51d94f2",
+    "productName": "Nike Air Max 270",
+    "category": "shoes",
+    "brand": "Nike",
+    "subcategory": "",
+    "tags": [
+      "Sneakers",
+      "Nike",
+      "Men",
+      "Running Shoes"
+    ],
+    "FullDesc": "",
+    "metaTitle": "Nike Air Max 270 Running Shoes",
+    "metaDescription": "Comfort and performance with a bold design.",
+    "basePrice": 120000,
+    "discount": 15,
+    "stock": 100,
+    "Retrundays": 7,
+    "Shippingcharges": "Y",
+    "freeShipping": true,
+    "Returanable": true,
+    "images": [
+      "https://placehold.co/600x600?text=Nike%20Air%20Max%20270-1"
+    ],
+    "shoesSpecs": [
+      {
+        "sku": "nike270 1",
+        "shoeSize": "10",
+        "material": "Mesh & Synthetic",
+        "color": "Black/White",
+        "soleType": "Air Max Cushion Sole",
+        "thumbnails": [
+          "https://placehold.co/400x400?text=nike270%201-1",
+          "https://placehold.co/400x400?text=nike270%201-2",
+          "https://placehold.co/400x400?text=nike270%201-3",
+          "https://placehold.co/400x400?text=nike270%201-4"
+        ]
+      }
+    ],
+    "mobileSpecs": [],
+    "clothesSpecs": [],
+    "laptopSpecs": [],
+    "createdAt": "2025-07-23T12:00:14.755Z",
+    "updatedAt": "2025-07-23T12:00:14.755Z",
+    "__v": 0,
+    "lowstockalert": 10
+  },
+  {
+    "_id": "6880bf655cbddaa5e61b944e",
+    "productName": "Nike Air Max 270",
+    "category": "shoes",
+    "brand": "Nike",
+    "subcategory": "",
+    "tags": [
+      "Sneakers",
+      "Nike",
+      "Men",
+      "Running Shoes"
+    ],
+    "FullDesc": "",
+    "metaTitle": "Nike Air Max 270 Running Shoes",
+    "metaDescription": "Comfort and performance with a bold design.",
+    "basePrice": 120000,
+    "discount": 15,
+    "stock": 100,
+    "Retrundays": 7,
+    "Shippingcharges": "Y",
+    "freeShipping": true,
+    "Returanable": true,
+    "images": [
+      "https://placehold.co/600x600?text=Nike%20Air%20Max%20270-1"
+    ],
+    "shoesSpecs": [
+      {
+        "sku": "nike270 1",
+        "shoeSize": "10",
+        "material": "Mesh & Synthetic",
+        "color": "Black/White",
+        "soleType": "Air Max Cushion Sole",
+        "thumbnails": [
+          "https://placehold.co/400x400?text=nike270%201-1",
+          "https://placehold.co/400x400?text=nike270%201-2",
+          "https://placehold.co/400x400?text=nike270%201-3",
+          "https://placehold.co/400x400?text=nike270%201-4"
+        ]
+      }
+    ],
+    "mobileSpecs": [],
+    "clothesSpecs": [],
+    "laptopSpecs": [],
+    "createdAt": "2025-07-23T10:54:29.617Z",
+    "updatedAt": "2025-07-23T10:54:29.617Z",
+    "__v": 0,
+    "lowstockalert": 10
+  },
+  {
+    "_id": "6878d2cfa0a0a316dc6b163d",
+    "productName": "Puma White Sneakers",
+    "description": "Lightweight and durable running shoes.",
+    "category": "Footwear",
+    "brand": "Puma",
+    "basePrice": 3500,
+    "discount": 20,
+    "variants": [
+      {
+        "color": "Black",
+        "size": "10",
+        "price": 4599,
+        "stock": 50,
+        "sku": "NIKE-RED-M",
+        "images": [
+          "https://placehold.co/600x600?text=NIKE-RED-M-1"
+        ],
+        "thumbnails": [
+          "https://placehold.co/400x400?text=NIKE-RED-M-1",
+          "https://placehold.co/400x400?text=NIKE-RED-M-2",
+          "https://placehold.co/400x400?text=NIKE-RED-M-3",
+          "https://placehold.co/400x400?text=NIKE-RED-M-4"
+        ]
+      }
+    ],
+    "stock": 250,
+    "images": [
+      "https://placehold.co/600x600?text=Puma%20White%20Sneakers-1"
+    ],
+    "tags": [
+      "nike",
+      "shoes",
+      "running"
+    ],
+    "isFeatured": true,
+    "isActive": true,
+    "rating": 4.8,
+    "numReviews": 103,
+    "metaTitle": "Buy Puma Air Max Online",
+    "metaDescription": "Best Puma running shoes for men",
+    "reviews": [],
+    "createdAt": "2025-07-17T10:39:11.502Z",
+    "updatedAt": "2025-07-21T07:18:21.156Z",
+    "finalPrice": 2800,
+    "__v": 0,
+    "stockStatus": "In Stock"
+  },
+  {
+    "_id": "6878d4f829ac27d48eceb693",
+    "productName": "Adidas White Sneakers",
+    "description": "Lightweight and durable shoes.",
+    "category": "Footwear",
+    "brand": "Adidas",
+    "basePrice": 1500,
+    "discount": 25,
+    "variants": [
+      {
+        "Gender": "Unisex",
+        "color": "Black",
+        "size": "10",
+        "price": 4599,
+        "stock": 50,
+        "sku": "Adidas-RED-M",
+        "images": [
+          "https://placehold.co/600x600?text=Adidas-RED-M-1"
+        ],
+        "thumbnails": [
+          "https://placehold.co/400x400?text=Adidas-RED-M-1",
+          "https://placehold.co/400x400?text=Adidas-RED-M-2",
+          "https://placehold.co/400x400?text=Adidas-RED-M-3",
+          "https://placehold.co/400x400?text=Adidas-RED-M-4"
+        ]
+      }
+    ],
+    "stock": 0,
+    "images": [
+      "https://placehold.co/600x600?text=Adidas%20White%20Sneakers-1"
+    ],
+    "tags": [
+      "Adidas",
+      "shoes"
+    ],
+    "isFeatured": true,
+    "isActive": true,
+    "rating": 4.8,
+    "numReviews": 103,
+    "metaTitle": "Buy Adidas Air Max Online",
+    "metaDescription": "Best Adidas running shoes for men",
+    "reviews": [],
+    "createdAt": "2025-07-17T10:48:24.200Z",
+    "updatedAt": "2025-07-22T07:19:21.488Z",
+    "finalPrice": 1125,
+    "__v": 0,
+    "stockStatus": "Out Of Stock"
+  },
+  {
+    "_id": "6880bd8c5cbddaa5e61b9446",
+    "productName": "Dell Inspiron 15",
+    "category": "laptop",
+    "brand": "Dell",
+    "subcategory": "",
+    "tags": [
+      "Laptop",
+      "Dell",
+      "Electronics"
+    ],
+    "FullDesc": "",
+    "metaTitle": "Dell Inspiron 15 Laptop",
+    "metaDescription": "High-performance Dell laptop with i7 processor and SSD storage.",
+    "basePrice": 120000,
+    "discount": 15,
+    "stock": 100,
+    "Retrundays": 7,
+    "Shippingcharges": "Y",
+    "freeShipping": true,
+    "Returanable": true,
+    "images": [
+      "https://placehold.co/600x600?text=Dell%20Inspiron%2015-1"
+    ],
+    "laptopSpecs": [
+      {
+        "sku": "Dell 15 laptop 1",
+        "processor": "Intel Core i7",
+        "ram": "16GB DDR4",
+        "Memory": "512GB SSD",
+        "screensize": "15.6 inch",
+        "graphics": "NVIDIA GTX 1650",
+        "battery": "56Wh",
+        "bluetooth": "5.0",
+        "os": "Windows 11",
+        "dimension": "35.79 x 24.89 x 1.79 cm",
+        "weight": "1.83 kg",
+        "resolution": "1920 x 1080",
+        "slot": "1 x HDMI, 3 x USB",
+        "thumbnails": [
+          "https://placehold.co/400x400?text=Dell%2015%20laptop%201-1",
+          "https://placehold.co/400x400?text=Dell%2015%20laptop%201-2",
+          "https://placehold.co/400x400?text=Dell%2015%20laptop%201-3",
+          "https://placehold.co/400x400?text=Dell%2015%20laptop%201-4"
+        ]
+      }
+    ],
+    "mobileSpecs": [],
+    "clothesSpecs": [],
+    "shoesSpecs": [],
+    "createdAt": "2025-07-23T10:46:36.229Z",
+    "updatedAt": "2025-07-23T10:46:36.229Z",
+    "__v": 0,
+    "lowstockalert": 10
+  },
+  {
+    "_id": "6878e43229ac27d48eceb6b0",
+    "productName": "Sparx Hells",
+    "description": "Lightweight and durable shoes.",
+    "category": "Footwear",
+    "brand": "Sparx",
+    "basePrice": 5000,
+    "discount": 25,
+    "variants": [
+      {
+        "Gender": "Female",
+        "color": "Brown",
+        "size": "7",
+        "price": 4599,
+        "stock": 50,
+        "sku": "Sparx-RED-M",
+        "images": [
+          "https://placehold.co/600x600?text=Sparx-RED-M-1"
+        ],
+        "thumbnails": [
+          "https://placehold.co/400x400?text=Sparx-RED-M-1",
+          "https://placehold.co/400x400?text=Sparx-RED-M-2",
+          "https://placehold.co/400x400?text=Sparx-RED-M-3",
+          "https://placehold.co/400x400?text=Sparx-RED-M-4"
+        ]
+      }
+    ],
+    "stock": 250,
+    "images": [
+      "https://placehold.co/600x600?text=Sparx%20Hells-1"
+    ],
+    "tags": [
+      "Sparx",
+      "Hells"
+    ],
+    "isFeatured": true,
+    "isActive": true,
+    "rating": 4.9,
+    "numReviews": 5000,
+    "metaTitle": "Buy Sparx Air Max Online",
+    "metaDescription": "Best Sparx for Female",
+    "reviews": [],
+    "createdAt": "2025-07-17T11:53:22.336Z",
+    "updatedAt": "2025-07-17T11:53:22.336Z",
+    "finalPrice": 3750,
+    "__v": 0
+  },
+  {
+    "_id": "6878d7dd29ac27d48eceb699",
+    "productName": "Asian Red Slipper",
+    "description": "Lightweight and durable shoes.",
+    "category": "Footwear",
+    "brand": "Asian",
+    "basePrice": 1500,
+    "discount": 25,
+    "variants": [
+      {
+        "Gender": "Female",
+        "color": "Res With White",
+        "size": "6",
+        "price": 4599,
+        "stock": 50,
+        "sku": "Asian-RED-M",
+        "images": [
+          "https://placehold.co/600x600?text=Asian-RED-M-1"
+        ],
+        "thumbnails": [
+          "https://placehold.co/400x400?text=Asian-RED-M-1",
+          "https://placehold.co/400x400?text=Asian-RED-M-2",
+          "https://placehold.co/400x400?text=Asian-RED-M-3",
+          "https://placehold.co/400x400?text=Asian-RED-M-4"
+        ]
+      }
+    ],
+    "stock": 250,
+    "images": [
+      "https://placehold.co/600x600?text=Asian%20Red%20Slipper-1"
+    ],
+    "tags": [
+      "Asian",
+      "Slipper"
+    ],
+    "isFeatured": true,
+    "isActive": true,
+    "rating": 4.9,
+    "numReviews": 5000,
+    "metaTitle": "Buy Asian Air Max Online",
+    "metaDescription": "Best Asian for Children",
+    "reviews": [],
+    "createdAt": "2025-07-17T11:00:45.780Z",
+    "updatedAt": "2025-07-17T11:00:45.780Z",
+    "finalPrice": 1125,
+    "__v": 0
+  }
+]

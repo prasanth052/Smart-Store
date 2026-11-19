@@ -1,26 +1,27 @@
 const mongoose = require('mongoose');
 const Schema = require('./ProductSpecSchema');
+const { text } = require('express');
 
 const productSchema = new mongoose.Schema({
   // Basic Details
-  productName: { type: String, required: true },
-  category: { type: String, required: true },
+  productName: { type: String, required: true,field:"input" },
+  category: { type: String, required: true, enum: ['mobile', 'clothes', 'shoes', 'laptop'] },
   brand: String,
-  subcategory: { type: String, default: '' },
-  tags: { type: [String], default: [] }, // ✅ FIXED: Tags as array of strings
-  FullDesc: { type: String, default: '' },
-  metaTitle: { type: String, default: '' },
-  metaDescription: { type: String, default: '' },
+  subcategory: { type: String, default: '',field:"select" },
+  tags: { type: [String], default: [],field:"input"  }, // ✅ FIXED: Tags as array of strings
+  FullDesc: { type: String, default: '',field:"desc"  },
+  metaTitle: { type: String, default: '',field:"input" },
+  metaDescription: { type: String, default: '',field:"textarea" },
 
   // Pricing & Stock
-  basePrice: { type: Number, required: true },
-  discount: { type: Number, default: 0 },
-  stock: { type: Number},
-  lowstackalert: { type: Number, default: 10 },
-  Retrundays: { type: Number, default: 0 },
-  Shippingcharges: { type: String, default: '' }, // ✅ Only once
-  freeShipping: { type: Boolean, default: false },
-  Returanable: { type: Boolean, default: false },
+  basePrice: { type: Number, required: true,field:"input" },
+  discount: { type: Number, default: 0,field:"input" },
+  stock: { type: Number,field:"input" ,required: true, min: 0 },
+  lowstockalert: { type: Number, default: 10,field:"input" ,required: true, },
+  Retrundays: { type: Number, default: 0,field:"input" ,required: true, },
+  Shippingcharges: { type: String, default: '' ,field:"input" ,required: true,}, // ✅ Only once
+  freeShipping: { type: Boolean, default: false ,field:"input" ,required: true,},
+  Returanable: { type: Boolean, default: false,field:"input" ,required: true, },
 
   stockStatus: String,
 

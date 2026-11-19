@@ -82,7 +82,8 @@ router.get("/", async (req, res) => {
     const users = await Product.find();
     res.json(users);
   } catch (error) {
-    res.json({ message: error.message });
+    // A failed DB query is a server error — never answer it with HTTP 200.
+    res.status(500).json({ message: error.message });
   }
 });
 
@@ -100,10 +101,10 @@ router.get("/productfilterbyCatg", (req, res) => {
   if (!category || !schemaMap[category.toLowerCase()]) {
     return res.status(400).json({ message: "Invalid or missing category" });
   }
-  
+
   // Get the Mongoose schema object
   const selectedSchema = schemaMap[category.toLowerCase()];
-  
+
 
   // Get the schema keys
   const fieldNames = Object.keys(selectedSchema.paths).filter(
@@ -112,6 +113,43 @@ router.get("/productfilterbyCatg", (req, res) => {
 
   res.json(fieldNames);
 });
+
+router.get("/ProductAddSchema", (req, res) => {
+  try {
+    const productSchema = Product.schema;
+
+    const fieldNames = Object.keys(productSchema.paths)
+      .filter(
+        key =>
+          key !== "_id" &&
+          key !== "__v" &&
+          key !== "mobileSpecs" &&
+          key !== "clothesSpecs" &&
+          key !== "shoesSpecs" &&
+          key !== "laptopSpecs" &&
+          key !== "createdAt" &&
+          key !== "stockStatus" &&
+          key !== "updatedAt"
+      )
+      .map(key => {
+        const path = productSchema.paths[key];
+        return {
+          label: key,
+          type: path.instance,
+          required: path.isRequired || false,
+          default: path.defaultValue,
+          field: path.options.field || "input",
+          enum: path.options.enum || null
+        };
+      });
+
+    res.json(fieldNames); // send array directly
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Failed to get product schema" });
+  }
+});
+
 
 router.post("/updateproduct", async (req, res) => {
   try {
