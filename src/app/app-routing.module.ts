@@ -31,7 +31,7 @@ const routes: Routes = [
       {
         path: 'orders',
         loadChildren: () => import('./orders/orders.module').then(m => m.OrdersModule),
-        data: { hideNavbar: true }
+        data: { hideNavbar: false, secondnavbar: true }
       },
       {
         path: 'address',

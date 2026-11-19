@@ -1,11 +1,9 @@
-// productadd.component.ts
-import { Component, OnInit } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  Validators,
-  FormControl,
-} from '@angular/forms';
+import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { isPlatformBrowser } from '@angular/common';
+import { ProductService } from '../../core/product.service';
+import { AdminserviceService } from '../service/adminservice.service';
 
 @Component({
   selector: 'app-productadd',
@@ -13,179 +11,230 @@ import {
   styleUrls: ['./productadd.component.scss'],
 })
 export class ProductaddComponent implements OnInit {
-  mainForm!: FormGroup;
-  imagePreviews: string[] = [];
-  categoryList = ['Select', 'Mobile', 'Clothes', 'Shoes', 'Laptop'];
-  categorySpecifications: Record<
-    string,
-    { label: string; controlName: string; sideHeader?: string }[]
-  > = {
-    mobile: [
-      // I. Core Components
-      {
-        label: 'Processor (CPU)',
-        controlName: 'processor',
-      },
-      { label: 'RAM', controlName: 'ram' },
-      { label: 'Storage Capacity (ROM)', controlName: 'storage' },
+  isBrowser: boolean;
+  productForm!: FormGroup;
 
-      // II. Display
-      {
-        label: 'Display Size & Resolution',
-        controlName: 'displaySize',
-      },
-      { label: 'Refresh Rate', controlName: 'refreshRate' },
+  // Live calculated values
+  calculatedSellingPrice: number = 0;
+  calculatedProfit: number = 0;
+  calculatedMargin: number = 0;
 
-      // III. Camera
-      {
-        label: 'Megapixels (Main Camera)',
-        controlName: 'megapixels',
-      },
-      { label: 'Lenses (Wide/UltraWide/Telephoto)', controlName: 'lenses' },
-      {
-        label: 'Computational Photography',
-        controlName: 'computationalPhotography',
-      },
-      { label: 'ToF Sensor Support', controlName: 'tofSensor' },
+  // Local Image Upload & URL Toggle
+  imageSourceMode: 'upload' | 'url' = 'upload';
+  selectedFileName: string = '';
+  selectedFileSize: string = '';
+  isUploadingLocalFile: boolean = false;
 
-      // IV. Battery
-      {
-        sideHeader: 'Battery',
-        label: 'Battery Capacity (mAh)',
-        controlName: 'batteryCapacity',
-      },
-      {
-        label: 'Fast Charging Type (e.g., 80W SUPERVOOC)',
-        controlName: 'fastCharging',
-      },
-      { label: 'Battery Type (Li-ion/Li-Po)', controlName: 'batteryType' },
+  // Image previews
+  previewImageUrl: string = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80';
 
-      // V. Connectivity
-      {
-        label: '5G Support',
-        controlName: 'support5g',
-      },
-      { label: 'Wi-Fi Version', controlName: 'wifi' },
-      { label: 'Bluetooth Version', controlName: 'bluetooth' },
-      { label: 'GPS Support', controlName: 'gps' },
-      { label: 'IR Blaster', controlName: 'irBlaster' },
+  categories = [
+    'Mobiles',
+    'Electronics',
+    'Audio',
+    'Fashion',
+    'Home & Kitchen'
+  ];
 
-      // VI. Other Features
-      {
-        sideHeader: 'Other Features',
-        label: 'Operating System (OS)',
-        controlName: 'os',
-      },
-      {
-        label: 'Biometric Security (Fingerprint/Face)',
-        controlName: 'biometric',
-      },
-      { label: 'AI & Machine Learning Support', controlName: 'aiFeatures' },
-      { label: 'Build Quality / Material', controlName: 'buildQuality' },
-      { label: 'Water Resistance Rating', controlName: 'waterResistance' },
-    ],
-    clothes: [
-      { label: 'FABRIC', controlName: 'fabric' },
-      { label: 'Size', controlName: 'size' },
-      { label: 'Material', controlName: 'material' },
-      { label: 'Color', controlName: 'color' },
-      { label: 'Fit Type', controlName: 'fitType' },
-      { label: 'Sleeve Type', controlName: 'sleeveType' },
-      { label: 'Neck Type', controlName: 'neckType' },
-    ],
-    shoes: [
-      { label: 'Shoe Size', controlName: 'shoeSize' },
-      { label: 'Material', controlName: 'material' },
-      { label: 'Color', controlName: 'color' },
-      { label: 'Sole Type', controlName: 'soleType' },
-    ],
-    laptop: [
-      { label: 'Processor', controlName: 'processor' },
-      { label: 'RAM', controlName: 'ram' },
-      { label: 'Memory', controlName: 'Memory' },
-      { label: 'Screen Size', controlName: 'screensize' },
-      { label: 'Graphics Card', controlName: 'graphics' },
-      { label: 'Battery', controlName: 'battery' },
-      { label: 'Bluetooth Version', controlName: 'bluetooth' },
-      { label: 'OS', controlName: 'os' },
-      { label: 'Dimension', controlName: 'dimension' },
-      { label: 'Weight', controlName: 'weight' },
-      { label: 'Resolution', controlName: 'resolution' },
-      { label: 'Slot', controlName: 'slot' },
-    ],
-  };
+  samplePresets = [
+    {
+      title: 'Flagship Smartphone',
+      brand: 'Samsung',
+      category: 'Mobiles',
+      image: 'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=800&q=80',
+      mrp: 129999,
+      discount: 10,
+      cost: 95000,
+      stock: 45
+    },
+    {
+      title: 'Studio Wireless Headphones',
+      brand: 'Bose',
+      category: 'Audio',
+      image: 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=80',
+      mrp: 34990,
+      discount: 15,
+      cost: 22000,
+      stock: 30
+    },
+    {
+      title: 'Ultra Gaming Laptop',
+      brand: 'ASUS ROG',
+      category: 'Electronics',
+      image: 'https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?auto=format&fit=crop&w=800&q=80',
+      mrp: 154990,
+      discount: 12,
+      cost: 115000,
+      stock: 18
+    }
+  ];
 
-  specFields: { label: string; controlName: string }[] = [];
-  sideHeader?: string;
-
-  constructor(private fb: FormBuilder) {}
+  constructor(
+    private fb: FormBuilder,
+    private router: Router,
+    private productService: ProductService,
+    private adminService: AdminserviceService,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+    this.isBrowser = isPlatformBrowser(this.platformId);
+  }
 
   ngOnInit(): void {
-    this.mainForm = this.fb.group({
-      basic: this.fb.group({
-        productName: ['', Validators.required],
-        sku: ['', Validators.required],
-        brand: ['', Validators.required],
-        category: ['', Validators.required],
-        subcategory: [''],
-        tags: [''],
-        fullDescription: [''],
-      }),
-      pricing: this.fb.group({
-        mrp: [''],
-        sellingPrice: [''],
-        discount: [''],
-        stock: [''],
-        lowStockAlert: [''],
-        freeShipping: [false],
-        shippingCharges: [''],
-        returnWindow: [''],
-        returnable: [true],
-      }),
-      specifications: this.fb.group({}),
-    });
-  }
-  get basic(): FormGroup {
-    return this.mainForm.get('basic') as FormGroup;
-  }
-  get pricing(): FormGroup {
-    return this.mainForm.get('pricing') as FormGroup;
-  }
-  get details(): FormGroup {
-    return this.mainForm.get('details') as FormGroup;
-  }
-  get specifications(): FormGroup {
-    return this.mainForm.get('specifications') as FormGroup;
+    this.initForm();
+    this.setupLiveCalculations();
   }
 
-  onCategoryChange(category: string): void {
-    const specs = this.categorySpecifications[category.toLowerCase()] || [];
-    this.specFields = specs;
-    const specGroup = this.fb.group({});
-    specs.forEach((s) => {
-      specGroup.addControl(
-        s.controlName,
-        new FormControl('', Validators.required)
-      );
+  private initForm(): void {
+    this.productForm = this.fb.group({
+      productName: ['', [Validators.required, Validators.minLength(3)]],
+      brand: ['', Validators.required],
+      category: ['Mobiles', Validators.required],
+      sku: [`SKU-${Math.floor(1000 + Math.random() * 9000)}`, Validators.required],
+      mrp: [24999, [Validators.required, Validators.min(1)]],
+      discount: [15, [Validators.required, Validators.min(0), Validators.max(90)]],
+      costPrice: [16000, [Validators.required, Validators.min(1)]],
+      stock: [50, [Validators.required, Validators.min(0)]],
+      imageUrl: [this.previewImageUrl, Validators.required],
+      fullDescription: ['High performance product with genuine brand warranty and next-day express delivery.'],
+      isAssured: [true],
+      freeShipping: [true],
+      isBestSeller: [false]
     });
-    this.mainForm.setControl('specifications', specGroup);
+
+    this.recalculateFinancials();
   }
 
-  onFileSelected(event: any): void {
-    const files: FileList = event.target.files;
-    this.imagePreviews = [];
-    for (let i = 0; i < files.length; i++) {
-      const reader = new FileReader();
-      reader.onload = () => this.imagePreviews.push(reader.result as string);
-      reader.readAsDataURL(files[i]);
+  private setupLiveCalculations(): void {
+    this.productForm.valueChanges.subscribe(() => {
+      this.recalculateFinancials();
+    });
+  }
+
+  private recalculateFinancials(): void {
+    const mrp = Number(this.productForm.get('mrp')?.value) || 0;
+    const discount = Number(this.productForm.get('discount')?.value) || 0;
+    const cost = Number(this.productForm.get('costPrice')?.value) || 0;
+
+    this.calculatedSellingPrice = Math.max(0, Math.round(mrp - (mrp * discount) / 100));
+    this.calculatedProfit = this.calculatedSellingPrice - cost;
+    this.calculatedMargin = this.calculatedSellingPrice > 0 ? Math.round((this.calculatedProfit / this.calculatedSellingPrice) * 100) : 0;
+
+    const img = this.productForm.get('imageUrl')?.value;
+    if (img && img.trim()) {
+      this.previewImageUrl = img.trim();
     }
+  }
+
+  setImageSourceMode(mode: 'upload' | 'url'): void {
+    this.imageSourceMode = mode;
+  }
+
+  // Handle local device image file upload and convert to Base64 (for MongoDB/Offline storage)
+  onFileSelected(event: any): void {
+    const file: File = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      alert('Please select a valid image file (PNG, JPG, JPEG, WEBP).');
+      return;
+    }
+
+    // Limit to 5MB to respect MongoDB BSON document capacity
+    if (file.size > 5 * 1024 * 1024) {
+      alert('File size exceeds 5MB! Please select an image under 5MB.');
+      return;
+    }
+
+    this.selectedFileName = file.name;
+    this.selectedFileSize = (file.size / 1024).toFixed(1) + ' KB';
+    this.isUploadingLocalFile = true;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const base64Data = reader.result as string;
+      this.productForm.patchValue({ imageUrl: base64Data });
+      this.previewImageUrl = base64Data;
+      this.isUploadingLocalFile = false;
+    };
+    reader.onerror = () => {
+      alert('Failed to read the local image file. Please try another image.');
+      this.isUploadingLocalFile = false;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  clearSelectedImage(fileInput?: HTMLInputElement): void {
+    this.selectedFileName = '';
+    this.selectedFileSize = '';
+    if (fileInput) fileInput.value = '';
+    this.productForm.patchValue({ imageUrl: '' });
+    this.previewImageUrl = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80';
+  }
+
+  applyPreset(preset: any): void {
+    this.imageSourceMode = 'url';
+    this.selectedFileName = '';
+    this.selectedFileSize = '';
+    this.productForm.patchValue({
+      productName: preset.title,
+      brand: preset.brand,
+      category: preset.category,
+      imageUrl: preset.image,
+      mrp: preset.mrp,
+      discount: preset.discount,
+      costPrice: preset.cost,
+      stock: preset.stock
+    });
+    this.previewImageUrl = preset.image;
+    this.recalculateFinancials();
   }
 
   onSubmit(): void {
-    if (this.mainForm.valid) {
-      console.log(this.mainForm.value);
-    } else {
-      this.mainForm.markAllAsTouched();
+    if (this.productForm.invalid) {
+      alert('Please fill in all required fields (Product Name, Brand, Price, Stock, Image).');
+      return;
     }
+
+    const val = this.productForm.value;
+    const newProduct = {
+      _id: `prod-custom-${Date.now()}`,
+      productName: val.productName.trim(),
+      brand: val.brand.trim(),
+      category: val.category,
+      sku: val.sku.trim(),
+      basePrice: Number(val.mrp),
+      discount: Number(val.discount),
+      finalPrice: this.calculatedSellingPrice,
+      costPrice: Number(val.costPrice),
+      profit: this.calculatedProfit,
+      margin: this.calculatedMargin,
+      stock: Number(val.stock),
+      stockStatus: Number(val.stock) > 10 ? 'In Stock' : (Number(val.stock) > 0 ? 'Low Stock' : 'Out of Stock'),
+      images: [val.imageUrl.trim()],
+      FullDesc: val.fullDescription,
+      rating: 4.8,
+      numReviews: 12,
+      freeShipping: !!val.freeShipping,
+      isAssured: !!val.isAssured,
+      isBestSeller: !!val.isBestSeller,
+      Returanable: true,
+      Retrundays: 7
+    };
+
+    // 1. Add to client-side master store (accessible offline & throughout UI)
+    const created = this.productService.addProduct(newProduct);
+
+    // 2. Sync to MongoDB backend if server is active
+    try {
+      this.adminService.addProduct(newProduct).subscribe({
+        next: (res) => console.log('Product and image synced to MongoDB successfully:', res),
+        error: (err) => console.warn('MongoDB API offline, saved in local master store:', err.message)
+      });
+    } catch (e) {
+      // safe fallback
+    }
+
+    alert(`Product "${created.productName}" added successfully with local image!`);
+    this.router.navigate(['/admin/prodctmanage']);
   }
 }

@@ -1,79 +1,117 @@
-import { Component, OnInit, signal } from '@angular/core';
-import { MatTableDataSource } from '@angular/material/table';
+import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { isPlatformBrowser } from '@angular/common';
+import { OrderService, OrderRecord } from '../../core/order.service';
 
 @Component({
   selector: 'app-order-manage',
   templateUrl: './order-manage.component.html',
-  styleUrl: './order-manage.component.scss'
+  styleUrls: ['./order-manage.component.scss'],
 })
 export class OrderManageComponent implements OnInit {
-  dataSource = new MatTableDataSource<any>();
-  filteredDataSource = new MatTableDataSource<any>();
-  ordersFilter = 'all';
+  isBrowser: boolean;
+  allOrders: OrderRecord[] = [];
+  filteredOrders: OrderRecord[] = [];
 
-  allColumns = [
-    { def: 'name', label: 'Product Name', visible: true },
-    { def: 'category', label: 'Category', visible: true },
-    { def: 'price', label: 'Price', visible: true },
-    { def: 'stock', label: 'Stock', visible: true }
-  ];
+  currentFilter: 'all' | 'active' | 'delivered' | 'cancelled' = 'all';
+  searchQuery: string = '';
 
+  // Order Details Modal
+  selectedOrder: OrderRecord | null = null;
+
+  constructor(
+    private orderService: OrderService,
+    private route: ActivatedRoute,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+    this.isBrowser = isPlatformBrowser(this.platformId);
+  }
 
   ngOnInit(): void {
-    // Sample data
-    const products = [
-      { name: 'Phone', category: 'Electronics', price: 20000, stock: 50 },
-      { name: 'Shirt', category: 'Clothing', price: 999, stock: 0 },
-      { name: 'Laptop', category: 'Electronics', price: 75000, stock: 5 },
-      { name: 'Shoes', category: 'Footwear', price: 1999, stock: 10 }
-    ];
+    // Check query params for initial filter
+    this.route.queryParams.subscribe((params) => {
+      if (params['filter']) {
+        this.currentFilter = params['filter'] as any;
+      }
+    });
 
-    this.dataSource.data = products;
-    this.filteredDataSource.data = products;
-    this.visibleColumnDefs = this.allColumns.filter(c => c.visible).map(c => c.def);
-  this.filteredDataSource.data = [...this.dataSource.data];
-}
-visibleColumnDefs: string[] = [];
-get visibleColumns() {
-  return this.allColumns
-    .filter(col => this.visibleColumnDefs.includes(col.def))
-    .map(col => col.def)
-    .concat('actions');
-}
-  applyFilter(event: any) {
-    this.hideMultipleSelectionIndicator.update((value: any) => !value);
-    const value = (event.target as HTMLInputElement).value.trim().toLowerCase();
-    this.filteredDataSource.data = this.dataSource.data.filter((product: { [s: string]: unknown; } | ArrayLike<unknown>) =>
-      Object.values(product).some(val =>
-        String(val).toLowerCase().includes(value)
-      ) && this.matchesStockFilter(product)
-    );
-  }
-    hideMultipleSelectionIndicator = signal(false);
-  toggleMultipleSelectionIndicator() {
-    this.hideMultipleSelectionIndicator.update(value => !value);
-  }
-  applyStockFilter() {
-    this.filteredDataSource.data = this.dataSource.data.filter((product: any) =>
-      this.matchesStockFilter(product)
-    );
+    this.orderService.orders$.subscribe((orders) => {
+      this.allOrders = orders || [];
+      this.applyFilter();
+    });
   }
 
-  matchesStockFilter(product: any): boolean {
-    switch (this.ordersFilter) {
-      case 'delivery': return product.stock > 10;
-      case 'notdelivery': return product.stock === 0;
-      case 'cancelled': return product.stock > 0 && product.stock <= 10;
-      default: return true;
+  setFilter(filter: 'all' | 'active' | 'delivered' | 'cancelled'): void {
+    this.currentFilter = filter;
+    this.applyFilter();
+  }
+
+  applyFilter(): void {
+    let list = [...this.allOrders];
+
+    if (this.currentFilter === 'active') {
+      list = list.filter((o) => o.status !== 'Delivered' && o.status !== 'Cancelled');
+    } else if (this.currentFilter === 'delivered') {
+      list = list.filter((o) => o.status === 'Delivered');
+    } else if (this.currentFilter === 'cancelled') {
+      list = list.filter((o) => o.status === 'Cancelled');
+    }
+
+    if (this.searchQuery.trim()) {
+      const q = this.searchQuery.toLowerCase().trim();
+      list = list.filter(
+        (o) =>
+          o.orderId.toLowerCase().includes(q) ||
+          o.deliveryAddress?.fullName?.toLowerCase().includes(q) ||
+          o.deliveryAddress?.phone?.includes(q) ||
+          o.deliveryAddress?.city?.toLowerCase().includes(q) ||
+          o.paymentMethod?.toLowerCase().includes(q) ||
+          o.trackingNumber?.toLowerCase().includes(q)
+      );
+    }
+
+    this.filteredOrders = list;
+  }
+
+  updateStatus(order: OrderRecord, newStatus: any): void {
+    const success = this.orderService.updateOrderStatus(order.orderId, newStatus);
+    if (success) {
+      order.status = newStatus;
+      this.applyFilter();
+      alert(`Order #${order.orderId} status updated to "${newStatus}"!`);
     }
   }
 
-  editProduct(product: any) {
-    console.log('Edit', product);
+  openOrderDetails(order: OrderRecord): void {
+    this.selectedOrder = order;
   }
 
-  deleteProduct(product: any) {
-    console.log('Delete', product);
+  closeOrderDetails(): void {
+    this.selectedOrder = null;
+  }
+
+  printInvoice(): void {
+    if (this.isBrowser) {
+      window.print();
+    }
+  }
+
+  // Summary counts
+  get totalOrdersCount(): number {
+    return this.allOrders.length;
+  }
+
+  get activeOrdersCount(): number {
+    return this.allOrders.filter((o) => o.status !== 'Delivered' && o.status !== 'Cancelled').length;
+  }
+
+  get deliveredOrdersCount(): number {
+    return this.allOrders.filter((o) => o.status === 'Delivered').length;
+  }
+
+  get totalOrdersRevenue(): number {
+    return this.allOrders
+      .filter((o) => o.status !== 'Cancelled')
+      .reduce((sum, o) => sum + (o.totalAmount || 0), 0);
   }
 }
-

@@ -1,1 +1,86 @@
-<p>order-success works!</p>
+<div class="bg-gray-50/70 dark:bg-slate-950 min-h-screen p-4 sm:p-8 font-sans transition-colors flex items-center justify-center">
+  <div class="max-w-2xl w-full bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-gray-200/70 dark:border-slate-800 shadow-xl text-center space-y-6">
+
+    <!-- Celebration Icon -->
+    <div class="w-20 h-20 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-4xl shadow-inner animate-bounce">
+      <i class="fa-solid fa-check"></i>
+    </div>
+
+    <div>
+      <span class="text-xs font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-slate-800 px-3 py-1 rounded-full">
+        Order Confirmed & Payment Received
+      </span>
+      <h1 class="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mt-2 m-0">
+        Thank You, Prasanth!
+      </h1>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 m-0">
+        A confirmation SMS and email receipt have been dispatched with tracking credentials.
+      </p>
+    </div>
+
+    <!-- Order Meta Card -->
+    <div *ngIf="order" class="p-5 rounded-2xl bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-800 text-left space-y-3">
+      <div class="flex items-center justify-between border-b border-gray-200 dark:border-slate-700 pb-3">
+        <div>
+          <span class="text-[10px] text-gray-400 uppercase font-bold">Order ID</span>
+          <p class="font-mono font-black text-sm text-gray-900 dark:text-white m-0">{{ order.orderId }}</p>
+        </div>
+        <div class="text-right">
+          <span class="text-[10px] text-gray-400 uppercase font-bold">Estimated Delivery</span>
+          <p class="font-bold text-xs text-amber-500 m-0">{{ order.estimatedDelivery }}</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <span class="text-gray-400 font-semibold">Delivery Address:</span>
+          <p class="text-gray-800 dark:text-gray-200 font-bold m-0 mt-0.5">
+            {{ order.deliveryAddress.fullName }} ({{ order.deliveryAddress.phone }})
+          </p>
+          <p class="text-gray-500 dark:text-gray-400 text-[11px] m-0">
+            {{ order.deliveryAddress.address }}, {{ order.deliveryAddress.city }} - {{ order.deliveryAddress.pincode }}
+          </p>
+        </div>
+
+        <div>
+          <span class="text-gray-400 font-semibold">Payment Details:</span>
+          <p class="text-gray-800 dark:text-gray-200 font-bold m-0 mt-0.5">{{ order.paymentMethod }}</p>
+          <p class="text-gray-500 dark:text-gray-400 text-[11px] m-0">Total Paid: <strong class="text-gray-900 dark:text-white">₹{{ order.totalAmount | number : "1.0-0" }}</strong></p>
+        </div>
+      </div>
+
+      <!-- Items Preview -->
+      <div class="pt-2 border-t border-gray-200 dark:border-slate-700 space-y-2">
+        <div *ngFor="let it of order.items" class="flex items-center gap-3">
+          <img [src]="it.image" [alt]="it.productName" class="w-10 h-10 object-contain rounded-lg bg-white dark:bg-slate-900 p-0.5" />
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold text-gray-900 dark:text-white truncate m-0">{{ it.productName }}</p>
+            <span class="text-[10px] text-gray-400">Qty: {{ it.quantity }} • ₹{{ it.finalPrice | number : "1.0-0" }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex flex-col sm:flex-row gap-3 pt-2 justify-center">
+      <button
+        type="button"
+        (click)="trackOrder()"
+        class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-black px-8 py-3 rounded-2xl text-xs sm:text-sm shadow-md transition active:scale-95 flex items-center justify-center gap-2"
+      >
+        <i class="fa-solid fa-truck-fast"></i>
+        <span>TRACK SHIPMENT LIVE</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="continueShopping()"
+        class="bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 text-white font-bold px-8 py-3 rounded-2xl text-xs sm:text-sm transition flex items-center justify-center gap-2"
+      >
+        <i class="fa-solid fa-bag-shopping"></i>
+        <span>CONTINUE SHOPPING</span>
+      </button>
+    </div>
+
+  </div>
+</div>

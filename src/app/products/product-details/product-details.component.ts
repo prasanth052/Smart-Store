@@ -1,11 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription, BehaviorSubject } from 'rxjs';
+import { isPlatformBrowser } from '@angular/common';
 import { ApiService } from './../../core/api.service';
 import { SharedService } from './../../shared/services/shared.service';
 import { CartService } from '../../core/cart.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CustomSnackbarComponent } from '../../shared/custom-snackbar/custom-snackbar.component';
+import { MOCK_PRODUCTS } from '../../core/mock-products';
 
 @Component({
   selector: 'app-product-details',
@@ -28,11 +30,56 @@ export class ProductDetailsComponent implements OnInit {
   private cartItemsSubject = new BehaviorSubject<number>(0);
   cartItems$ = this.cartItemsSubject.asObservable();
 
-  enteredPincode = '';
-  pincodeMessage = '';
+  enteredPincode = '600028';
+  pincodeMessage = 'Fast Delivery available by Tomorrow 11 AM';
+  pincodeDeliverable = true;
+
+  isWishlisted: boolean = false;
+  isBrowser: boolean;
+
+  bankOffers = [
+    { title: 'Bank Offer', desc: '10% instant discount up to ₹1,500 on HDFC & ICICI Credit Card EMI on orders above ₹5,000' },
+    { title: 'Special Price', desc: 'Extra 5% off on prepaid UPI & RuPay card payments' },
+    { title: 'No Cost EMI', desc: 'Zero down payment & No Cost EMI from ₹3,499/month on all major credit cards' },
+    { title: 'Partner Offer', desc: 'Sign up for SmartStore Pay Later & get ₹500 instant cashback' }
+  ];
+
+  ratingStats = {
+    average: 4.8,
+    totalRatings: 4892,
+    totalReviews: 612,
+    stars5: 78,
+    stars4: 14,
+    stars3: 5,
+    stars2: 2,
+    stars1: 1
+  };
+
   productReviews = [
-    { name: 'Arun K.', comment: 'Very comfortable and lightweight.' },
-    { name: 'Priya S.', comment: 'Stylish and fits perfectly.' },
+    {
+      name: 'Arun K.',
+      rating: 5,
+      date: '12 Nov 2026',
+      verified: true,
+      title: 'Outstanding Quality & Ultra Fast 1-Day Delivery',
+      comment: 'Delivered in under 24 hours. The build quality and packaging are exceptional. Worth every single rupee!'
+    },
+    {
+      name: 'Priya S.',
+      rating: 5,
+      date: '08 Nov 2026',
+      verified: true,
+      title: 'Exceeded all my expectations',
+      comment: 'Original authentic product with official manufacturer warranty registered immediately. Seamless experience.'
+    },
+    {
+      name: 'Rahul V.',
+      rating: 4,
+      date: '02 Nov 2026',
+      verified: true,
+      title: 'Great purchase, battery & performance are stellar',
+      comment: 'Using it actively for over a week now. Everything works smoothly and build quality is top tier.'
+    }
   ];
 
   constructor(
@@ -40,28 +87,46 @@ export class ProductDetailsComponent implements OnInit {
     private shared: SharedService,
     private cart: CartService,
     private snackBar: MatSnackBar,
-    private router: Router
-  ) {}
+    private router: Router,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+    this.isBrowser = isPlatformBrowser(this.platformId);
+  }
 
   ngOnInit(): void {
-
-    const cached = sessionStorage.getItem('selectedProduct');
-    if (cached) this.setProduct(JSON.parse(cached));
+    if (this.isBrowser) {
+      const cached = sessionStorage.getItem('selectedProduct');
+      if (cached) {
+        this.setProduct(JSON.parse(cached));
+      } else {
+        this.setProduct(MOCK_PRODUCTS[0]);
+      }
+    } else {
+      this.setProduct(MOCK_PRODUCTS[0]);
+    }
 
     this.productSubscription = this.shared.selectedProduct$.subscribe((product) => {
       if (product) {
-        sessionStorage.setItem('selectedProduct', JSON.stringify(product));
+        if (this.isBrowser) {
+          sessionStorage.setItem('selectedProduct', JSON.stringify(product));
+        }
         this.setProduct(product);
       }
     });
-          window.scrollTo({ top: 0, behavior: 'auto' }); // Or 'smooth'
+
+    if (this.isBrowser) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   }
 
   private setProduct(product: any) {
+    if (!product) return;
+
     this.selectedProduct = {
       ...product,
       finalPrice:
-        product.basePrice - (product.basePrice * product.discount) / 100,
+        product.finalPrice ||
+        (product.basePrice - (product.basePrice * (product.discount || 0)) / 100),
       stockStatus:
         product.stock === 0
           ? 'Out of Stock'
@@ -70,15 +135,18 @@ export class ProductDetailsComponent implements OnInit {
           : 'Low Stock',
     };
 
-    // Set default main image
-    this.defaultMainImage = this.selectedProduct?.images?.[0] || '';
-    this.mainImage = this.defaultMainImage;
+    // Images & Thumbnails
+    if (Array.isArray(product.images) && product.images.length > 0) {
+      this.thumbImages = [...product.images];
+      this.mainImage = product.images[0];
+    } else {
+      this.mainImage = product.images?.[0] || '';
+      this.thumbImages = [this.mainImage];
+    }
 
-    // Parse thumbnail images
-
-
-    // Load similar products and specs
+    this.checkWishlistStatus();
     this.loadSimilarProducts(product.brand);
+
     this.setSpecs(
       product?.mobileSpecs?.[0] ||
       product?.clothesSpecs?.[0] ||
@@ -88,73 +156,74 @@ export class ProductDetailsComponent implements OnInit {
     );
   }
 
-  private setSpecs(specs: any) {
-    if (!specs) return;
-  const thumbs = specs?.thumbnails;
-  let thumbString = '';
-
-  if (typeof thumbs === 'string') {
-    thumbString = thumbs;
-  } else if (Array.isArray(thumbs)) {
-    thumbString = thumbs.join(',');
+  private checkWishlistStatus() {
+    if (!this.selectedProduct) return;
+    this.shared.wishlistIds$.subscribe((ids) => {
+      this.isWishlisted = ids.has(String(this.selectedProduct._id));
+    });
   }
 
-  this.thumbImages = thumbString
-    .split(',')
-    .map(url => url.trim())
-    .filter(Boolean);
+  toggleWishlist() {
+    if (!this.selectedProduct) return;
+    this.isWishlisted = this.shared.toggleWishlist(this.selectedProduct._id);
+  }
 
-  this.mainImage = this.thumbImages[0] || specs?.images?.[0] || '';
-    let entries = Object.entries(specs);
+  private setSpecs(specs: any) {
+    if (!specs || typeof specs !== 'object') {
+      this.leftSpecs = [];
+      this.rightSpecs = [];
+      return;
+    }
 
-    // Remove first and last spec (usually non-display fields)
-    const [firstKey, firstValue] = entries[0];
-    const [lastKey, lastValue] = entries[entries.length - 1];
+    const thumbs = specs?.thumbnails;
+    if (thumbs && typeof thumbs === 'string') {
+      const additionalThumbs = thumbs.split(',').map((u) => u.trim()).filter(Boolean);
+      additionalThumbs.forEach((t) => {
+        if (!this.thumbImages.includes(t)) this.thumbImages.push(t);
+      });
+    }
 
-    const hiddenKeyPatterns = [firstKey.toLowerCase(), lastKey.toLowerCase()];
-    const hiddenValuePatterns = [String(firstValue).toLowerCase(), String(lastValue).toLowerCase()];
-
-    entries = entries.filter(([key, value]) => {
-      const keyLower = key.toLowerCase();
-      const valueLower = String(value).toLowerCase();
-      return !(
-        hiddenKeyPatterns.some((pattern) => keyLower.includes(pattern)) ||
-        hiddenValuePatterns.some((pattern) => valueLower.includes(pattern))
-      );
-    });
+    const entries = Object.entries(specs).filter(
+      ([key]) => key !== 'thumbnails' && key !== 'images' && key !== '_id'
+    );
 
     this.SpecficationLength = entries.length;
 
-    if (entries.length > 6) {
+    if (entries.length > 4) {
       const mid = Math.ceil(entries.length / 2);
       this.leftSpecs = entries.slice(0, mid).map(([key, value]) => ({ key, value }));
       this.rightSpecs = entries.slice(mid).map(([key, value]) => ({ key, value }));
     } else {
-      this.leftSpecs = [];
-      this.rightSpecs = entries.map(([key, value]) => ({ key, value }));
+      this.leftSpecs = entries.map(([key, value]) => ({ key, value }));
+      this.rightSpecs = [];
     }
-
   }
 
-private loadSimilarProducts(brand: string): void {
-  this.api.getAllproducts().subscribe((products) => {
-    this.similarProducts = products
-      .filter(
-        (p) => p.brand === brand && p._id !== this.selectedProduct?._id
-      )
-      .map((product) => ({
-        ...product,
-        finalPrice: product.basePrice - (product.basePrice * product.discount) / 100,
-        stockStatus:
-          product.stock === 0
-            ? 'Out of Stock'
-            : product.stock > 10
-            ? 'In Stock'
-            : 'Low Stock',
-      }));
-  });
-}
-
+  private loadSimilarProducts(brand: string): void {
+    this.api.getAllproducts().subscribe({
+      next: (products) => {
+        const list = Array.isArray(products) && products.length > 0 ? products : MOCK_PRODUCTS;
+        this.similarProducts = list
+          .filter((p) => p._id !== this.selectedProduct?._id)
+          .slice(0, 4)
+          .map((product) => ({
+            ...product,
+            finalPrice:
+              product.finalPrice ||
+              (product.basePrice - (product.basePrice * (product.discount || 0)) / 100),
+          }));
+      },
+      error: () => {
+        this.similarProducts = MOCK_PRODUCTS
+          .filter((p) => p._id !== this.selectedProduct?._id)
+          .slice(0, 4)
+          .map((p) => ({
+            ...p,
+            finalPrice: p.basePrice - (p.basePrice * p.discount) / 100,
+          }));
+      },
+    });
+  }
 
   formatValue(val: any): string {
     return val === true ? 'Yes' : val === false ? 'No' : val;
@@ -162,28 +231,20 @@ private loadSimilarProducts(brand: string): void {
 
   navigateToProductDetails(product: any): void {
     this.shared.setSelectedProduct(product);
-    this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
-      this.router.navigate(['/products/product-details']);
+    this.setProduct(product);
+    if (this.isBrowser) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+    }
   }
 
   addToCart(product: any) {
-    if (!JSON.parse(localStorage.getItem('isLogin') || 'false')) {
-      this.router.navigate(['/login']);
-    }
-
-    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-    const existing = cart.find((item: any) => item.id === product.id);
-    existing ? existing.quantity++ : cart.push({ ...product, quantity: 1 });
-
-    localStorage.setItem('cart', JSON.stringify(cart));
-    this.cartItemsSubject.next(cart.length);
+    if (!product) return;
+    this.cart.addToCart(product);
     this.cart.triggerUpdate();
 
     this.snackBar.openFromComponent(CustomSnackbarComponent, {
       data: {
-        title: product.title,
+        title: product.productName,
         message: 'added to cart!',
         type: 'success',
       },
@@ -195,13 +256,31 @@ private loadSimilarProducts(brand: string): void {
   }
 
   checkDelivery(): void {
-    this.pincodeMessage =
-      this.enteredPincode === '600001'
-        ? 'Delivery available to your location.'
-        : 'Sorry, not deliverable to this location.';
+    const pin = this.enteredPincode.trim();
+    if (!/^[1-9][0-9]{5}$/.test(pin)) {
+      this.pincodeDeliverable = false;
+      this.pincodeMessage = 'Please enter a valid 6-digit Indian PIN code';
+      return;
+    }
+    this.pincodeDeliverable = true;
+    this.pincodeMessage = `Express Delivery available to ${pin} by Tomorrow, 11 AM • FREE with Plus`;
   }
 
   buynow(product: any): void {
-    // Buy now logic here
+    if (!product) return;
+    this.cart.addToCart(product);
+    this.cart.triggerUpdate();
+    if (this.isBrowser) {
+      localStorage.setItem('buyNow', JSON.stringify([{
+        _id: product._id,
+        productName: product.productName,
+        brand: product.brand,
+        finalPrice: product.finalPrice,
+        basePrice: product.basePrice,
+        images: product.images,
+        quantity: 1
+      }]));
+    }
+    this.router.navigate(['/orders/checkout']);
   }
 }

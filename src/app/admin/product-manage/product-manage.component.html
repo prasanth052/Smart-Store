@@ -1,115 +1,385 @@
-<section class="example-container mat-elevation-z8 m-3" tabindex="0">
-  <mat-form-field appearance="outline" style="width: 300px;" class="p-3">
-    <mat-label>Search</mat-label>
-    <input matInput (input)="Search($event)" placeholder="Search products..." />
-    <mat-icon matSuffix>search</mat-icon>
-  </mat-form-field>
-  <div class="-mt-5">
-    <table mat-table [dataSource]="dataSource" class="m-2">
-      <ng-container *ngFor="let column of allColumns" [ngSwitch]="column.def">
-        <ng-container *ngIf="column.visible && column.def !== 'actions'" [matColumnDef]="column.def">
-          <th mat-header-cell *matHeaderCellDef class="stock-header-cell">
-            <div class="header-content">
-              <span class="header-label">{{ column.label }}</span>
-              <ng-container [ngSwitch]="column.def">
-                <ng-container *ngSwitchCase="'stockStatus'">
-                  <button mat-icon-button matTooltip="Filter Stock Status" [matMenuTriggerFor]="stockMenu">
-                    <mat-icon>filter_alt</mat-icon>
-                  </button>
-                </ng-container>
-                <ng-container *ngSwitchCase="'brand'">
-                  <button mat-icon-button matTooltip="Filter Brand" [matMenuTriggerFor]="brandMenu">
-                    <mat-icon>filter_alt</mat-icon>
-                  </button>
-                </ng-container>
-              </ng-container>
-            </div>
-          </th>
-          <td mat-cell *matCellDef="let element" [ngClass]="{ 'highlight': editRowId === element._id }">
-            <ng-container *ngIf="editRowId === element._id; else readOnly">
-              <input [(ngModel)]="element[column.def]" class="editable-cell" />
-            </ng-container>
-            <ng-template #readOnly>
-              <ng-container *ngIf="column.def === 'stockStatus'; else normalCell">
-                <div style="display: flex; justify-content: center; align-items: center; height: 100%;">
-                  <span [ngClass]="{
-                  'badge badge-success': element.stockStatus === 'In Stock',
-                  'badge badge-danger': element.stockStatus === 'Out Of Stock',
-                  'badge badge-secondary': !element.stockStatus
-                }">
-                    {{ element.stockStatus || 'Not Updated' }}
-                  </span>
-                </div>
-              </ng-container>
-              <ng-template #normalCell>
-                {{ element[column.def] }}
-              </ng-template>
-            </ng-template>
-          </td>
-        </ng-container>
+<div class="space-y-6">
 
-        <ng-container *ngSwitchCase="'actions'" [matColumnDef]="column.def">
-          <ng-container *ngIf="column.visible">
-            <th mat-header-cell *matHeaderCellDef>{{ column.label }}</th>
-            <td mat-cell *matCellDef="let element">
-              <ng-container *ngIf="editRowId === element._id; else defaultButtons">
-                <button mat-icon-button color="primary" (click)="editProduct(element)"></button>
-                <mat-icon color="primary" (click)="saveProduct(element)">save</mat-icon>
-                <mat-icon color="warn" (click)="cancelEdit()">close</mat-icon>
-              </ng-container>
-              <ng-template #defaultButtons>
-                <button mat-icon-button color="primary" (click)="editProduct(element)">
-                  <mat-icon>edit</mat-icon>
-                </button>
-                <button mat-icon-button color="warn" (click)="deleteProduct(element)">
-                  <mat-icon>delete</mat-icon>
-                </button>
-              </ng-template>
-            </td>
-          </ng-container>
-        </ng-container>
+  <!-- ================= TOP SUMMARY STRIP ================= -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-black uppercase tracking-wider text-slate-400 m-0">Total Products</p>
+        <h3 class="text-2xl font-black text-white mt-1 m-0">{{ allProducts.length }} SKUs</h3>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-400 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-boxes-stacked"></i>
+      </div>
+    </div>
 
-      </ng-container>
-      <tr mat-header-row *matHeaderRowDef="visibleColumns; sticky: true"></tr>
-      <tr mat-row *matRowDef="let row; columns: visibleColumns;"></tr>
-    </table>
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-black uppercase tracking-wider text-slate-400 m-0">In Stock & Active</p>
+        <h3 class="text-2xl font-black text-emerald-400 mt-1 m-0">{{ inStockCount }} SKUs</h3>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+    </div>
+
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-black uppercase tracking-wider text-slate-400 m-0">Low Stock Alert</p>
+        <h3 class="text-2xl font-black text-rose-400 mt-1 m-0">{{ lowStockCount }} SKUs</h3>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+    </div>
+
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-black uppercase tracking-wider text-slate-400 m-0">Total Margin Valuation</p>
+        <h3 class="text-2xl font-black text-amber-400 mt-1 m-0">₹{{ totalInventoryProfit | number : '1.0-0' }}</h3>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-coins"></i>
+      </div>
+    </div>
   </div>
-</section>
-<!-- Stock Filter Menu -->
-<!-- Main Menu -->
-<mat-menu #stockMenu="matMenu">
-  <button mat-menu-item [matMenuTriggerFor]="stockSubMenu">Stock Filter</button>
-  <button mat-menu-item [matMenuTriggerFor]="sortSubMenu">Sort Options</button>
-</mat-menu>
 
-<!-- Stock Filter Submenu -->
-<mat-menu #stockSubMenu="matMenu" xPosition="after">
-  <button mat-menu-item *ngFor="let item of Stock" (click)="onStockFilterChange(item.key)">
-    {{ item.label }}
-  </button>
-</mat-menu>
+  <!-- ================= CONTROLS & FILTER TOOLBAR ================= -->
+  <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
 
-<!-- Sort Filter Submenu -->
-<mat-menu #sortSubMenu="matMenu">
-  <button mat-menu-item *ngFor="let item of Stock" (click)="onStockFilterChange(item.key)">
-    {{ item.label }}
-  </button>
-</mat-menu>
+    <!-- Left: Search + Category + Stock Filter -->
+    <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
 
-<!-- Brand Filter Menu -->
-<!-- Main Menu -->
+      <!-- Search Input -->
+      <div class="relative flex-1 sm:w-72">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (input)="applyFilters()"
+          placeholder="Search by name, brand, SKU..."
+          class="w-full bg-slate-950 border border-slate-800 text-xs text-white pl-9 pr-4 py-2.5 rounded-xl focus:outline-none focus:border-amber-400 transition"
+        />
+      </div>
 
-<mat-menu #brandMenu="matMenu">
-  <button mat-menu-item [matMenuTriggerFor]="brandsubMenu">Brand Filter</button>
-  <button mat-menu-item [matMenuTriggerFor]="sortSubMenu">Sort Options</button>
-</mat-menu>
-<!-- Brand Filter Menu -->
-<mat-menu #brandsubMenu="matMenu">
-  <button mat-menu-item *ngFor="let brand of uniqueBrands" (click)="onBrandFilterChange(brand)">
-    {{ brand.label }}
-  </button>
-</mat-menu>
+      <!-- Category Filter -->
+      <select
+        [(ngModel)]="selectedCategory"
+        (change)="applyFilters()"
+        class="bg-slate-950 border border-slate-800 text-xs text-white px-3 py-2.5 rounded-xl focus:outline-none focus:border-amber-400 cursor-pointer"
+      >
+        <option value="all">All Categories</option>
+        <option value="Mobiles">Mobiles</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Audio">Audio</option>
+        <option value="Fashion">Fashion</option>
+        <option value="Home & Kitchen">Home & Kitchen</option>
+      </select>
 
-<ng-template #edit>
-  
-</ng-template>
+      <!-- Stock Status Filter -->
+      <select
+        [(ngModel)]="selectedStockStatus"
+        (change)="applyFilters()"
+        class="bg-slate-950 border border-slate-800 text-xs text-white px-3 py-2.5 rounded-xl focus:outline-none focus:border-amber-400 cursor-pointer"
+      >
+        <option value="all">All Stock Statuses</option>
+        <option value="In Stock">In Stock</option>
+        <option value="Low Stock">Low Stock (< 10)</option>
+        <option value="Out of Stock">Out of Stock</option>
+      </select>
+
+    </div>
+
+    <!-- Right: Add Product Button -->
+    <a
+      routerLink="/admin/productadd"
+      class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs px-5 py-2.5 rounded-xl shadow-md transition active:scale-95 flex items-center gap-2 whitespace-nowrap text-decoration-none"
+    >
+      <i class="fa-solid fa-circle-plus"></i>
+      <span>Add New Product</span>
+    </a>
+
+  </div>
+
+  <!-- ================= PRODUCT INVENTORY DATA TABLE ================= -->
+  <div class="bg-slate-900/90 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-800 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-700">
+          <tr>
+            <th class="p-4">Product Details</th>
+            <th class="p-4">Category</th>
+            <th class="p-4">Cost Price</th>
+            <th class="p-4">MRP & Discount</th>
+            <th class="p-4">Selling Price</th>
+            <th class="p-4">Profit / Margin</th>
+            <th class="p-4">Stock Units</th>
+            <th class="p-4">Status</th>
+            <th class="p-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/80">
+          <tr *ngFor="let item of dataSource.data" class="hover:bg-slate-800/40 transition">
+
+            <!-- Product info + image -->
+            <td class="p-4">
+              <div class="flex items-center gap-3">
+                <img
+                  [src]="item.images?.[0] || 'https://via.placeholder.com/80'"
+                  [alt]="item.productName"
+                  class="w-12 h-12 object-contain rounded-xl bg-slate-950 p-1 border border-slate-800 flex-shrink-0"
+                />
+                <div class="max-w-xs">
+                  <span class="text-[10px] font-bold uppercase text-amber-400">{{ item.brand }}</span>
+                  <h4 class="text-xs font-bold text-white truncate m-0" [title]="item.productName">
+                    {{ item.productName }}
+                  </h4>
+                  <span class="text-[10px] text-slate-400 block mt-0.5">SKU: {{ item.sku }}</span>
+                </div>
+              </div>
+            </td>
+
+            <!-- Category -->
+            <td class="p-4">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold text-[11px] border border-slate-700">
+                {{ item.category }}
+              </span>
+            </td>
+
+            <!-- Cost Price -->
+            <td class="p-4 text-slate-400 font-semibold">
+              ₹{{ item.costPrice | number }}
+            </td>
+
+            <!-- MRP & Discount -->
+            <td class="p-4">
+              <span class="text-slate-400 line-through">₹{{ item.basePrice | number }}</span>
+              <span *ngIf="item.discount" class="text-rose-400 text-[10px] font-bold block">
+                {{ item.discount }}% OFF
+              </span>
+            </td>
+
+            <!-- Selling Price -->
+            <td class="p-4 font-black text-white text-sm">
+              ₹{{ item.finalPrice | number }}
+            </td>
+
+            <!-- Profit & Margin -->
+            <td class="p-4">
+              <span class="text-emerald-400 font-bold block">+₹{{ item.profit | number }}</span>
+              <span class="text-amber-400 text-[10px] font-black uppercase">{{ item.margin }}% margin</span>
+            </td>
+
+            <!-- Stock -->
+            <td class="p-4">
+              <div class="flex items-center gap-2">
+                <span class="font-black text-white">{{ item.stock }}</span>
+                <span class="text-[10px] text-slate-500">units</span>
+              </div>
+            </td>
+
+            <!-- Status Badge -->
+            <td class="p-4">
+              <span
+                class="px-2.5 py-1 rounded-full font-bold text-[10px] uppercase"
+                [ngClass]="item.stockStatus === 'In Stock' ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/30' : (item.stockStatus === 'Low Stock' ? 'bg-amber-950 text-amber-400 border border-amber-500/30' : 'bg-rose-950 text-rose-400 border border-rose-500/30')"
+              >
+                {{ item.stockStatus }}
+              </span>
+            </td>
+
+            <!-- Actions -->
+            <td class="p-4 text-right">
+              <div class="flex items-center justify-end gap-1.5">
+                <!-- Quick Restock +20 -->
+                <button
+                  type="button"
+                  (click)="quickRestock(item, 20)"
+                  title="Quick Restock +20"
+                  class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 hover:text-emerald-300 transition"
+                >
+                  <i class="fa-solid fa-plus text-xs"></i>
+                </button>
+
+                <!-- Edit Button -->
+                <button
+                  type="button"
+                  (click)="openEditModal(item)"
+                  title="Edit Product"
+                  class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 hover:text-amber-300 transition"
+                >
+                  <i class="fa-solid fa-pen-to-square text-xs"></i>
+                </button>
+
+                <!-- Delete Button -->
+                <button
+                  type="button"
+                  (click)="deleteProduct(item)"
+                  title="Delete Product"
+                  class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-400 hover:text-rose-300 transition"
+                >
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              </div>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="dataSource.data.length === 0" class="text-center py-12">
+      <i class="fa-solid fa-box-open text-4xl text-slate-600 mb-2"></i>
+      <p class="text-sm font-bold text-slate-400">No products matching current filter criteria.</p>
+    </div>
+  </div>
+
+  <!-- ================= EDIT PRODUCT MODAL ================= -->
+  <div
+    *ngIf="editingProduct"
+    class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
+  >
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-xl w-full p-6 shadow-2xl text-white relative max-h-[90vh] overflow-y-auto no-scrollbar">
+
+      <button
+        (click)="closeEditModal()"
+        class="absolute top-4 right-4 text-slate-400 hover:text-white p-2 text-lg"
+      >
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-bold text-lg">
+          <i class="fa-solid fa-pen"></i>
+        </div>
+        <div>
+          <h3 class="text-lg font-black text-white m-0">Edit Product</h3>
+          <span class="text-xs text-slate-400">{{ editingProduct.sku }}</span>
+        </div>
+      </div>
+
+      <div class="space-y-4 text-xs">
+
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Product Title</label>
+          <input
+            type="text"
+            [(ngModel)]="editingProduct.productName"
+            class="w-full bg-slate-950 border border-slate-700 text-white p-3 rounded-xl focus:outline-none focus:border-amber-400"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Brand</label>
+            <input
+              type="text"
+              [(ngModel)]="editingProduct.brand"
+              class="w-full bg-slate-950 border border-slate-700 text-white p-3 rounded-xl focus:outline-none focus:border-amber-400"
+            />
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Category</label>
+            <select
+              [(ngModel)]="editingProduct.category"
+              class="w-full bg-slate-950 border border-slate-700 text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 cursor-pointer"
+            >
+              <option value="Mobiles">Mobiles</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Audio">Audio</option>
+              <option value="Fashion">Fashion</option>
+              <option value="Home & Kitchen">Home & Kitchen</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Base MRP (₹)</label>
+            <input
+              type="number"
+              [(ngModel)]="editingProduct.basePrice"
+              class="w-full bg-slate-950 border border-slate-700 text-white p-3 rounded-xl focus:outline-none focus:border-amber-400"
+            />
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Discount %</label>
+            <input
+              type="number"
+              [(ngModel)]="editingProduct.discount"
+              class="w-full bg-slate-950 border border-slate-700 text-white p-3 rounded-xl focus:outline-none focus:border-amber-400"
+            />
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Cost Price (₹)</label>
+            <input
+              type="number"
+              [(ngModel)]="editingProduct.costPrice"
+              class="w-full bg-slate-950 border border-slate-700 text-white p-3 rounded-xl focus:outline-none focus:border-amber-400"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Warehouse Stock Units</label>
+          <input
+            type="number"
+            [(ngModel)]="editingProduct.stock"
+            class="w-full bg-slate-950 border border-slate-700 text-white p-3 rounded-xl focus:outline-none focus:border-amber-400"
+          />
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Product Image</label>
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-950 border border-slate-700">
+            <img
+              [src]="editingProduct.images?.[0] || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80'"
+              alt="Product Photo"
+              class="w-12 h-12 rounded-lg object-cover border border-slate-700"
+            />
+            <div class="flex-1">
+              <input
+                type="file"
+                #editFileInput
+                accept="image/*"
+                (change)="onEditImageFileSelected($event)"
+                class="hidden"
+              />
+              <button
+                type="button"
+                (click)="editFileInput.click()"
+                class="bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-upload"></i>
+                <span>Upload New Photo from Device</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-800">
+        <button
+          type="button"
+          (click)="closeEditModal()"
+          class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          (click)="saveProductEdit()"
+          class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs px-5 py-2.5 rounded-xl shadow transition"
+        >
+          Save Changes
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>

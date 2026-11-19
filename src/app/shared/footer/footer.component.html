@@ -1,1 +1,136 @@
-<p>footer works!</p>
+<!-- ================= AMAZON / FLIPKART 2026 FOOTER ================= -->
+<footer class="w-full bg-slate-900 text-gray-300 font-sans text-xs select-none mt-16 border-t border-slate-800">
+
+  <!-- 1. BACK TO TOP BUTTON -->
+  <button
+    type="button"
+    (click)="scrollToTop()"
+    class="w-full py-3.5 bg-slate-800 hover:bg-slate-700 text-gray-300 hover:text-white text-xs font-bold tracking-wider uppercase transition flex items-center justify-center gap-2 border-b border-slate-700/60"
+  >
+    <i class="fa-solid fa-chevron-up text-[10px]"></i>
+    Back to Top
+  </button>
+
+  <!-- 2. FOUR MAIN COLUMNS -->
+  <div class="max-w-[1600px] 2xl:max-w-[1720px] mx-auto px-6 py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+
+    <!-- Column 1 -->
+    <div>
+      <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        Get to Know Us
+      </h4>
+      <ul class="space-y-2.5 list-none p-0 m-0 text-gray-400">
+        <li><a href="javascript:void(0)" class="hover:text-amber-400 text-decoration-none transition">About SmartStore</a></li>
+        <li><a href="javascript:void(0)" class="hover:text-amber-400 text-decoration-none transition">Careers & Engineering</a></li>
+        <li><a href="javascript:void(0)" class="hover:text-amber-400 text-decoration-none transition">Press Releases</a></li>
+        <li><a href="javascript:void(0)" class="hover:text-amber-400 text-decoration-none transition">SmartStore Science & AI</a></li>
+        <li><a href="javascript:void(0)" class="hover:text-amber-400 text-decoration-none transition">Carbon Neutrality 2026</a></li>
+      </ul>
+    </div>
+
+    <!-- Column 2 -->
+    <div>
+      <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        Connect with Us
+      </h4>
+      <ul class="space-y-2.5 list-none p-0 m-0 text-gray-400">
+        <li><a href="javascript:void(0)" class="hover:text-amber-400 text-decoration-none transition flex items-center gap-2"><i class="fa-brands fa-x-twitter text-amber-400"></i> X (formerly Twitter)</a></li>
+        <li><a href="javascript:void(0)" class="hover:text-amber-400 text-decoration-none transition flex items-center gap-2"><i class="fa-brands fa-instagram text-rose-400"></i> Instagram</a></li>
+        <li><a href="javascript:void(0)" class="hover:text-amber-400 text-decoration-none transition flex items-center gap-2"><i class="fa-brands fa-youtube text-red-500"></i> YouTube Showcase</a></li>
+        <li><a href="javascript:void(0)" class="hover:text-amber-400 text-decoration-none transition flex items-center gap-2"><i class="fa-brands fa-linkedin text-sky-400"></i> LinkedIn</a></li>
+      </ul>
+    </div>
+
+    <!-- Column 3 -->
+    <div>
+      <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        Make Money with Us
+      </h4>
+      <ul class="space-y-2.5 list-none p-0 m-0 text-gray-400">
+        <li><a routerLink="/admin" class="hover:text-amber-400 text-decoration-none transition">Sell on SmartStore</a></li>
+        <li><a href="javascript:void(0)" class="hover:text-amber-400 text-decoration-none transition">SmartStore Brand Accelerator</a></li>
+        <li><a href="javascript:void(0)" class="hover:text-amber-400 text-decoration-none transition">Become an Affiliate Partner</a></li>
+        <li><a href="javascript:void(0)" class="hover:text-amber-400 text-decoration-none transition">Fulfilment by SmartStore (FSS)</a></li>
+        <li><a href="javascript:void(0)" class="hover:text-amber-400 text-decoration-none transition">Advertise Your Products</a></li>
+      </ul>
+    </div>
+
+    <!-- Column 4 -->
+    <div>
+      <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        Let Us Help You
+      </h4>
+      <ul class="space-y-2.5 list-none p-0 m-0 text-gray-400">
+        <li><a routerLink="/orders" class="hover:text-amber-400 text-decoration-none transition">Your Account & Orders</a></li>
+        <li><a href="javascript:void(0)" class="hover:text-amber-400 text-decoration-none transition">Returns & Replacements</a></li>
+        <li><a href="javascript:void(0)" class="hover:text-amber-400 text-decoration-none transition">100% Purchase Protection</a></li>
+        <li><a routerLink="/address" class="hover:text-amber-400 text-decoration-none transition">Delivery & Shipping Rates</a></li>
+        <li><a href="javascript:void(0)" class="hover:text-amber-400 text-decoration-none transition">Help Center & 24x7 Assistant</a></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- 3. BRAND & APP DOWNLOAD / PAYMENT PARTNERS ROW -->
+  <div class="border-t border-slate-800 bg-slate-950/70 py-8 px-6">
+    <div class="max-w-[1600px] 2xl:max-w-[1720px] mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+
+      <!-- Logo & Plus Badge -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 via-primary-500 to-indigo-600 flex items-center justify-center font-black text-white text-base shadow-lg">
+          <i class="fa-solid fa-bag-shopping"></i>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-lg font-black text-white leading-none">
+            Smart<span class="text-amber-400">Store</span>
+          </span>
+          <span class="text-[10px] text-gray-400 tracking-wider uppercase font-semibold">
+            Next-Gen E-Commerce 2026
+          </span>
+        </div>
+      </div>
+
+      <!-- Payment Partner Badges -->
+      <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs">
+        <span class="text-gray-400 font-medium mr-1 text-[11px]">100% Safe Payments:</span>
+        <span class="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-gray-300 font-bold text-[10px] flex items-center gap-1">
+          <i class="fa-solid fa-qrcode text-amber-400"></i> UPI
+        </span>
+        <span class="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-gray-300 font-bold text-[10px] flex items-center gap-1">
+          <i class="fa-brands fa-cc-visa text-blue-400"></i> VISA
+        </span>
+        <span class="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-gray-300 font-bold text-[10px] flex items-center gap-1">
+          <i class="fa-brands fa-cc-mastercard text-amber-500"></i> MasterCard
+        </span>
+        <span class="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-gray-300 font-bold text-[10px]">
+          RuPay
+        </span>
+        <span class="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-gray-300 font-bold text-[10px]">
+          NetBanking
+        </span>
+        <span class="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-gray-300 font-bold text-[10px]">
+          Cash on Delivery
+        </span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 4. COPYRIGHT & LEGAL -->
+  <div class="border-t border-slate-800/80 bg-slate-950 py-5 px-6 text-center text-gray-500 text-[11px]">
+    <div class="flex flex-wrap justify-center gap-4 mb-2">
+      <a href="javascript:void(0)" class="hover:text-gray-300 text-decoration-none">Conditions of Use & Sale</a>
+      <a href="javascript:void(0)" class="hover:text-gray-300 text-decoration-none">Privacy Notice</a>
+      <a href="javascript:void(0)" class="hover:text-gray-300 text-decoration-none">Interest-Based Ads</a>
+      <a href="javascript:void(0)" class="hover:text-gray-300 text-decoration-none">Security</a>
+    </div>
+    <p class="m-0 text-gray-500">
+      © {{ currentYear }} SmartStore India, Inc. or its affiliates. All rights reserved. Designed to 2026 E-Shopping Standards.
+    </p>
+  </div>
+
+</footer>

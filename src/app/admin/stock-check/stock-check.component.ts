@@ -1,155 +1,90 @@
-// dashboard.component.ts
-import { Component, OnInit } from '@angular/core';
-import {
-  ApexAxisChartSeries,
-  ApexChart,
-  ApexXAxis,
-  ApexStroke,
-  ApexTitleSubtitle,
-  ApexFill,
-  ApexPlotOptions,
-  ApexNonAxisChartSeries,
-  ApexDataLabels
-} from 'ng-apexcharts';
+import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { ProductService } from '../../core/product.service';
 
-export type ChartOptions = {
-  series: ApexAxisChartSeries;
-  chart: ApexChart;
-  stroke: ApexStroke;
-  xaxis: ApexXAxis;
-  yaxis: ApexXAxis;
-  title: ApexTitleSubtitle;
-  fill: ApexFill;
-  plotOptions: ApexPlotOptions;
-  dataLabels?: ApexDataLabels;
-  grid: ApexGrid;
-};
-
-export type RadialChartOptions = {
-  series: ApexNonAxisChartSeries;
-  chart: ApexChart;
-  labels: string[];
-  plotOptions: ApexPlotOptions;
-  fill: ApexFill;
-};
 @Component({
   selector: 'app-stock-check',
   templateUrl: './stock-check.component.html',
-  styleUrl: './stock-check.component.scss'
+  styleUrls: ['./stock-check.component.scss'],
 })
 export class StockCheckComponent implements OnInit {
+  isBrowser: boolean;
+  stockList: any[] = [];
+  filteredList: any[] = [];
 
-  public lineChartOptions!: ChartOptions;
-  public areaChartOptions!: ChartOptions;
-  public barChartOptions!: ChartOptions;
-  public radialChartOptions!: RadialChartOptions;
+  currentFilter: 'all' | 'low' | 'out' | 'healthy' = 'all';
+  searchQuery: string = '';
 
-  constructor() { }
+  constructor(
+    private productService: ProductService,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+    this.isBrowser = isPlatformBrowser(this.platformId);
+  }
 
   ngOnInit(): void {
-    this.lineChartOptions = {
-      series: [
-        { name: 'Orders', data: [120, 135, 128, 140, 150, 165] }
-      ],
-      chart: { type: 'line', height: 300 },
-      stroke: { curve: 'smooth', width: 2 },
-      xaxis: { categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'] },
-            yaxis: {
-        min: 30 // Adds space below the lowest point (which is 40)
-      },
-      title: { text: 'Monthly Orders Trend' },
-      fill: { type: 'solid', opacity: 1 },
-      plotOptions: {},
-      grid: {
-        padding: {
-          top: 20,
-          bottom: 20,
-          left: 20,
-          right: 20
-        }
-      }
-    };
-
-this.areaChartOptions = {
-  series: [{ name: 'Sales', data: [40, 60, 80, 90, 70, 100] }],
-  chart: {
-    type: 'area',
-    height: 300
-  },
-  stroke: {
-    curve: 'smooth',
-    width: 2
-  },
-  xaxis: {
-    categories: ['Electronics', 'Fashion', 'Groceries', 'Furniture', 'Toys', 'Beauty']
-  },
-  yaxis: {
-    min: 20 // Safe, supported way to add space below 40
-  },
-  title: {
-    text: 'Category-wise Sales'
-  },
-  fill: {
-    type: 'solid',
-    opacity: 0.6
-  },
-  plotOptions: {},
-  grid: {
-    padding: {
-      top: 20,
-      bottom: 20,
-      left: 20,
-      right: 20
-    }
+    this.loadInventory();
   }
-};
 
+  loadInventory(): void {
+    this.productService.products$.subscribe((products) => {
+      this.stockList = (products || []).map((p) => ({
+        ...p,
+        assetValue: (p.stock || 0) * (p.finalPrice || 0),
+        statusColor: p.stock > 10 ? 'text-emerald-400 bg-emerald-950 border-emerald-500/30' : (p.stock > 0 ? 'text-amber-400 bg-amber-950 border-amber-500/30' : 'text-rose-400 bg-rose-950 border-rose-500/30')
+      }));
+      this.applyFilter();
+    });
+  }
 
+  setFilter(filter: 'all' | 'low' | 'out' | 'healthy'): void {
+    this.currentFilter = filter;
+    this.applyFilter();
+  }
 
-    this.barChartOptions = {
-      series: [
-        { name: 'Revenue', data: [20000, 35000, 45000, 30000, 50000, 40000] }
-      ],
-      chart: { type: 'bar', height: 300 },
-      stroke: { curve: 'smooth', width: 2 },
-      xaxis: { categories: ['Amazon', 'Flipkart', 'Meesho', 'Snapdeal', 'Ajio', 'Myntra'] },
-            yaxis: {
-        min: 30 // Adds space below the lowest point (which is 40)
-      },
-      title: { text: 'Revenue by Platform' },
-      fill: { type: 'solid', opacity: 1 },
-      plotOptions: {
-        bar: { horizontal: false, columnWidth: '55%' }
-      },
-      grid: {
-        padding: {
-          top: 20,
-          bottom: 20,
-          left: 20,
-          right: 20
-        }
-      }
-    };
+  applyFilter(): void {
+    let list = [...this.stockList];
 
-    this.radialChartOptions = {
-      series: [40, 30, 30],
-      chart: { type: 'radialBar', height: 350 },
-      labels: ['Cash on Delivery', 'UPI', 'Credit Card'],
-      plotOptions: {
-        radialBar: {
-          dataLabels: {
-            name: { fontSize: '22px' },
-            value: { fontSize: '16px' },
-            total: {
-              show: true,
-              label: 'Total',
-              formatter: () => '100%'
-            }
-          }
-        }
-      },
-      fill: { type: 'gradient' },
+    if (this.currentFilter === 'low') {
+      list = list.filter((p) => p.stock > 0 && p.stock <= 10);
+    } else if (this.currentFilter === 'out') {
+      list = list.filter((p) => p.stock === 0);
+    } else if (this.currentFilter === 'healthy') {
+      list = list.filter((p) => p.stock > 10);
+    }
 
-    };
+    if (this.searchQuery.trim()) {
+      const q = this.searchQuery.toLowerCase().trim();
+      list = list.filter(
+        (p) =>
+          p.productName?.toLowerCase().includes(q) ||
+          p.brand?.toLowerCase().includes(q) ||
+          p.sku?.toLowerCase().includes(q)
+      );
+    }
+
+    this.filteredList = list;
+  }
+
+  restock(item: any, quantity: number): void {
+    this.productService.restockProduct(item._id, quantity);
+    alert(`Added +${quantity} units to ${item.productName}.`);
+  }
+
+  // Summary counts
+  get totalItemsCount(): number {
+    return this.stockList.length;
+  }
+
+  get lowStockCount(): number {
+    return this.stockList.filter((p) => p.stock > 0 && p.stock <= 10).length;
+  }
+
+  get outOfStockCount(): number {
+    return this.stockList.filter((p) => p.stock === 0).length;
+  }
+
+  get totalInventoryValuation(): number {
+    return this.stockList.reduce((sum, p) => sum + ((p.stock || 0) * (p.finalPrice || 0)), 0);
   }
 }

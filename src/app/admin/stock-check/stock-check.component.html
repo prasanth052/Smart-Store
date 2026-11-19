@@ -1,50 +1,221 @@
-<!-- ecommerce-dashboard.component.html -->
-<div class="dashboard-container">
-  <div class="chart-box">
-    <h2>Monthly Orders Trend</h2>
-    <apx-chart
-      [series]="lineChartOptions.series"
-      [chart]="lineChartOptions.chart"
-      [stroke]="lineChartOptions.stroke"
-      [xaxis]="lineChartOptions.xaxis"
-      [title]="lineChartOptions.title"
-      [fill]="lineChartOptions.fill">
-    </apx-chart>
+<div class="space-y-6">
+
+  <!-- ================= TOP SUMMARY STRIP ================= -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-black uppercase tracking-wider text-slate-400 m-0">Total Warehouse SKUs</p>
+        <h3 class="text-2xl font-black text-white mt-1 m-0">{{ totalItemsCount }} SKUs</h3>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-slate-800 text-amber-400 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-warehouse"></i>
+      </div>
+    </div>
+
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-black uppercase tracking-wider text-slate-400 m-0">Low Stock Alert (< 10)</p>
+        <h3 class="text-2xl font-black text-amber-400 mt-1 m-0">{{ lowStockCount }} SKUs</h3>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-400 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+    </div>
+
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-black uppercase tracking-wider text-slate-400 m-0">Out of Stock (Zero)</p>
+        <h3 class="text-2xl font-black text-rose-400 mt-1 m-0">{{ outOfStockCount }} SKUs</h3>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-ban"></i>
+      </div>
+    </div>
+
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-black uppercase tracking-wider text-slate-400 m-0">Total Asset Valuation</p>
+        <h3 class="text-2xl font-black text-emerald-400 mt-1 m-0">₹{{ totalInventoryValuation | number : '1.0-0' }}</h3>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+    </div>
   </div>
 
-  <div class="chart-box">
-    <h2>Category-wise Sales</h2>
-    <apx-chart
-      [series]="areaChartOptions.series"
-      [chart]="areaChartOptions.chart"
-      [stroke]="areaChartOptions.stroke"
-      [xaxis]="areaChartOptions.xaxis"
-      [title]="areaChartOptions.title"
-      [fill]="areaChartOptions.fill">
-    </apx-chart>
+  <!-- ================= TOOLBAR & FILTER TABS ================= -->
+  <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+
+    <!-- Filter Tabs -->
+    <div class="flex items-center gap-2 overflow-x-auto w-full md:w-auto no-scrollbar">
+      <button
+        type="button"
+        (click)="setFilter('all')"
+        class="text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap"
+        [ngClass]="currentFilter === 'all' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'"
+      >
+        All Inventory ({{ stockList.length }})
+      </button>
+
+      <button
+        type="button"
+        (click)="setFilter('low')"
+        class="text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap"
+        [ngClass]="currentFilter === 'low' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'"
+      >
+        ⚠️ Low Stock ({{ lowStockCount }})
+      </button>
+
+      <button
+        type="button"
+        (click)="setFilter('out')"
+        class="text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap"
+        [ngClass]="currentFilter === 'out' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'"
+      >
+        🚫 Out of Stock ({{ outOfStockCount }})
+      </button>
+
+      <button
+        type="button"
+        (click)="setFilter('healthy')"
+        class="text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap"
+        [ngClass]="currentFilter === 'healthy' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'"
+      >
+        ✅ Healthy Stock
+      </button>
+    </div>
+
+    <!-- Search Input -->
+    <div class="relative w-full md:w-72">
+      <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+      <input
+        type="text"
+        [(ngModel)]="searchQuery"
+        (input)="applyFilter()"
+        placeholder="Search SKU, brand or item..."
+        class="w-full bg-slate-950 border border-slate-800 text-xs text-white pl-9 pr-4 py-2 rounded-xl focus:outline-none focus:border-amber-400 transition"
+      />
+    </div>
+
   </div>
 
-  <div class="chart-box">
-    <h2>Revenue by Platform</h2>
-    <apx-chart
-      [series]="barChartOptions.series"
-      [chart]="barChartOptions.chart"
-      [stroke]="barChartOptions.stroke"
-      [xaxis]="barChartOptions.xaxis"
-      [title]="barChartOptions.title"
-      [fill]="barChartOptions.fill"
-      [plotOptions]="barChartOptions.plotOptions">
-    </apx-chart>
+  <!-- ================= INVENTORY TABLE & 1-CLICK RESTOCK ================= -->
+  <div class="bg-slate-900/90 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-800 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-700">
+          <tr>
+            <th class="p-4">SKU & Item Details</th>
+            <th class="p-4">Category</th>
+            <th class="p-4">Unit Price</th>
+            <th class="p-4">Stock Level Gauge</th>
+            <th class="p-4">Status</th>
+            <th class="p-4">Total Asset Value</th>
+            <th class="p-4 text-right">Instant Restock</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/80">
+          <tr *ngFor="let item of filteredList" class="hover:bg-slate-800/40 transition">
+
+            <!-- Item Details -->
+            <td class="p-4">
+              <div class="flex items-center gap-3">
+                <img
+                  [src]="item.images?.[0] || 'https://via.placeholder.com/80'"
+                  [alt]="item.productName"
+                  class="w-11 h-11 object-contain rounded-xl bg-slate-950 p-1 border border-slate-800 flex-shrink-0"
+                />
+                <div class="max-w-xs">
+                  <span class="text-[10px] font-bold uppercase text-amber-400">{{ item.brand }}</span>
+                  <h4 class="text-xs font-bold text-white truncate m-0" [title]="item.productName">
+                    {{ item.productName }}
+                  </h4>
+                  <span class="text-[10px] text-slate-500 font-mono">{{ item.sku }}</span>
+                </div>
+              </div>
+            </td>
+
+            <!-- Category -->
+            <td class="p-4">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-semibold text-[11px] border border-slate-700">
+                {{ item.category }}
+              </span>
+            </td>
+
+            <!-- Unit Price -->
+            <td class="p-4 font-bold text-white">
+              ₹{{ item.finalPrice | number }}
+            </td>
+
+            <!-- Stock Level Gauge -->
+            <td class="p-4">
+              <div class="w-36 space-y-1">
+                <div class="flex justify-between text-[11px]">
+                  <span class="font-black text-white">{{ item.stock }} units</span>
+                  <span class="text-slate-400 text-[10px]">Max: 100</span>
+                </div>
+                <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                  <div
+                    class="h-full rounded-full transition-all duration-500"
+                    [ngClass]="item.stock > 20 ? 'bg-emerald-500' : (item.stock > 0 ? 'bg-amber-400' : 'bg-rose-500')"
+                    [style.width.%]="item.stock > 100 ? 100 : item.stock"
+                  ></div>
+                </div>
+              </div>
+            </td>
+
+            <!-- Status Badge -->
+            <td class="p-4">
+              <span class="px-2.5 py-1 rounded-full font-bold text-[10px] uppercase border" [ngClass]="item.statusColor">
+                {{ item.stockStatus }}
+              </span>
+            </td>
+
+            <!-- Asset Valuation -->
+            <td class="p-4 font-black text-emerald-400">
+              ₹{{ item.assetValue | number : '1.0-0' }}
+            </td>
+
+            <!-- Instant Restock Buttons -->
+            <td class="p-4 text-right">
+              <div class="flex items-center justify-end gap-1.5">
+                <button
+                  type="button"
+                  (click)="restock(item, 10)"
+                  title="Restock 10 Units"
+                  class="bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white font-bold text-[11px] px-2.5 py-1 rounded-lg border border-slate-700 transition active:scale-95"
+                >
+                  +10
+                </button>
+                <button
+                  type="button"
+                  (click)="restock(item, 25)"
+                  title="Restock 25 Units"
+                  class="bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white font-bold text-[11px] px-2.5 py-1 rounded-lg border border-slate-700 transition active:scale-95"
+                >
+                  +25
+                </button>
+                <button
+                  type="button"
+                  (click)="restock(item, 50)"
+                  title="Restock 50 Units"
+                  class="bg-emerald-600/90 hover:bg-emerald-500 text-white font-black text-[11px] px-3 py-1 rounded-lg shadow transition active:scale-95"
+                >
+                  +50
+                </button>
+              </div>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="filteredList.length === 0" class="text-center py-12">
+      <i class="fa-solid fa-circle-check text-4xl text-emerald-500 mb-2"></i>
+      <p class="text-sm font-bold text-slate-400">All stock items are healthy and within standard threshold.</p>
+    </div>
   </div>
 
-  <div class="chart-box">
-    <h2>Payment Mode Distribution</h2>
-    <apx-chart
-      [series]="radialChartOptions.series"
-      [chart]="radialChartOptions.chart"
-      [labels]="radialChartOptions.labels"
-      [plotOptions]="radialChartOptions.plotOptions"
-      [fill]="radialChartOptions.fill">
-    </apx-chart>
-  </div>
 </div>

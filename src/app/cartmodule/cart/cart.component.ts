@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { CartService } from '../../core/cart.service';
 
 @Component({
@@ -9,11 +11,17 @@ import { CartService } from '../../core/cart.service';
 export class CartComponent implements OnInit {
   cart: any[] = [];
   groupedCart: any[] = [];
+  savedForLater: any[] = [];
   totalItems = 0;
   totalAmount = 0;
   cartCount = 0;
+  isLoading = false;
 
-  constructor(private cartService: CartService) {}
+  constructor(
+    private cartService: CartService,
+    private router: Router,
+    private snackBar: MatSnackBar
+  ) {}
 
   ngOnInit(): void {
     // live cart count (header)
@@ -22,6 +30,7 @@ export class CartComponent implements OnInit {
     });
 
     this.loadCartFromStorage();
+    this.loadSavedForLater();
 
     // when other components call triggerUpdate()
     this.cartService.updateTrigger$.subscribe(() => {
@@ -36,13 +45,26 @@ export class CartComponent implements OnInit {
     this.calculateTotals();
   }
 
-  // ✅ group by _id, not id
+  loadSavedForLater(): void {
+    try {
+      const saved = JSON.parse(localStorage.getItem('savedForLater') || '[]');
+      this.savedForLater = Array.isArray(saved) ? saved : [];
+    } catch {
+      this.savedForLater = [];
+    }
+  }
+
+  private persistSavedForLater(): void {
+    localStorage.setItem('savedForLater', JSON.stringify(this.savedForLater));
+  }
+
+  // group by _id
   groupCartItems(): void {
     const map = new Map<string, any>();
 
     this.cart.forEach(item => {
       if (!item || typeof item !== 'object') return;
-      const key = item._id;      // 👈 use _id here
+      const key = item._id;
       if (!key) return;
 
       if (map.has(key)) {
@@ -57,6 +79,7 @@ export class CartComponent implements OnInit {
   }
 
   increaseQty(item: any): void {
+    if (item.stock && item.quantity >= item.stock) return;
     item.quantity += 1;
     this.syncGroupedToCart();
   }
@@ -68,18 +91,14 @@ export class CartComponent implements OnInit {
     }
   }
 
-  // ✅ remove by _id
   removeItem(item: any): void {
     this.groupedCart = this.groupedCart.filter(i => i._id !== item._id);
     this.syncGroupedToCart();
   }
 
-  // 👉 Keep storage and service in sync
+  // Keep storage and service in sync
   syncGroupedToCart(): void {
-    // store grouped structure with quantity
     this.cart = this.groupedCart.map(i => ({ ...i }));
-
-    // CartService.updateCart will save to localStorage and update count
     this.cartService.updateCart(this.cart);
     this.calculateTotals();
   }
@@ -95,39 +114,53 @@ export class CartComponent implements OnInit {
   }
 
   saveForLater(item: any): void {
-    alert(`${item.productName} saved for later (not implemented)`);
-  }
-
-  checkout(product: any): void {
-    const login: boolean = JSON.parse(localStorage.getItem('isLogin') || 'false');
-
-    // if (!login) {
-    //   this.router.navigate(['/login']);
-    //   return;
-    // }
-
-    // (side note: this condition is odd – you probably meant stock vs totalItems)
-    if (product.stock >= this.totalItems) {
-      const cart = [{ ...product, quantity: this.totalItems }];
-      localStorage.setItem('buyNow', JSON.stringify(cart));
-      // this.router.navigate(['/checkout']);
-    } else {
-      alert('Not enough stock available.');
+    if (!this.savedForLater.some(i => i._id === item._id)) {
+      this.savedForLater.push({ ...item });
+      this.persistSavedForLater();
     }
+    this.removeItem(item);
+    this.snackBar.open(`${item.productName} saved for later`, 'OK', { duration: 2500 });
   }
-  isLoading = false;
 
+  moveToCart(item: any): void {
+    this.savedForLater = this.savedForLater.filter(i => i._id !== item._id);
+    this.persistSavedForLater();
 
-savedForLater: any[] = [];
+    const existing = this.groupedCart.find(i => i._id === item._id);
+    if (existing) {
+      existing.quantity = (existing.quantity || 0) + (item.quantity || 1);
+    } else {
+      this.groupedCart.push({ ...item, quantity: item.quantity || 1 });
+    }
+    this.syncGroupedToCart();
+    this.snackBar.open(`${item.productName} moved to cart`, 'OK', { duration: 2500 });
+  }
 
+  removeSaved(item: any): void {
+    this.savedForLater = this.savedForLater.filter(i => i._id !== item._id);
+    this.persistSavedForLater();
+  }
 
+  goShopping(): void {
+    this.router.navigate(['/products']);
+  }
 
-moveToCart(item: any) {
-  this.groupedCart.push(item);
-  this.savedForLater = this.savedForLater.filter(i => i !== item);
-}
+  checkout(): void {
+    if (this.groupedCart.length === 0) return;
 
+    const outOfStock = this.groupedCart.filter(
+      item => typeof item.stock === 'number' && item.stock < (item.quantity || 1)
+    );
+    if (outOfStock.length > 0) {
+      this.snackBar.open(
+        `Not enough stock for: ${outOfStock.map(i => i.productName).join(', ')}`,
+        'OK',
+        { duration: 4000 }
+      );
+      return;
+    }
 
-
-
+    localStorage.setItem('buyNow', JSON.stringify(this.groupedCart));
+    this.router.navigate(['/orders/checkout']);
+  }
 }

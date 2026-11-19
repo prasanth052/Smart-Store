@@ -1,236 +1,395 @@
-<div class="p-6 bg-gray-100 dark:bg-gray-900 min-h-screen transition-colors">
+<div class="bg-gray-50/70 dark:bg-slate-950 min-h-screen text-slate-800 dark:text-gray-100 font-sans py-6 px-4 sm:px-6 transition-colors">
 
-  <!-- ================= PRODUCT MAIN ================= -->
-  <div
-    class="max-w-7xl mx-auto bg-white dark:bg-gray-800
-           rounded-2xl shadow p-6
-           grid grid-cols-1 lg:grid-cols-2 gap-10"
-  >
+  <!-- ================= BREADCRUMBS ================= -->
+  <nav class="max-w-7xl mx-auto mb-4 text-xs text-gray-500 dark:text-gray-400 flex items-center gap-2 flex-wrap">
+    <a routerLink="/" class="hover:text-amber-500 text-decoration-none">Home</a>
+    <i class="fa-solid fa-chevron-right text-[9px] text-gray-400"></i>
+    <span class="hover:text-amber-500 cursor-pointer">{{ selectedProduct?.category || 'Products' }}</span>
+    <i class="fa-solid fa-chevron-right text-[9px] text-gray-400"></i>
+    <span class="hover:text-amber-500 cursor-pointer">{{ selectedProduct?.brand }}</span>
+    <i class="fa-solid fa-chevron-right text-[9px] text-gray-400"></i>
+    <span class="text-gray-900 dark:text-gray-200 font-semibold truncate max-w-xs">{{ selectedProduct?.productName }}</span>
+  </nav>
 
-    <!-- ========== LEFT : IMAGE GALLERY ========== -->
-    <div class="flex gap-4">
+  <!-- ================= PRODUCT MAIN CARD (FLIPKART / AMAZON 2026 MODEL) ================= -->
+  <div class="max-w-7xl mx-auto bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-gray-200/70 dark:border-slate-800 p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
 
-      <!-- Thumbnails -->
-      <div class="flex flex-col gap-3">
-        <img
-          *ngFor="let thumb of thumbImages"
-          [src]="thumb"
-          (click)="mainImage = thumb"
-          [ngClass]="{
-            'ring-2 ring-primary-600': mainImage === thumb
-          }"
-          class="w-20 h-20 object-cover rounded-lg cursor-pointer
-                 border border-gray-200 dark:border-gray-700
-                 hover:ring-2 hover:ring-primary-400 transition"
-          alt="Thumbnail"
-        />
+    <!-- ========== LEFT COLUMN : GALLERY & ACTION BUTTONS (5 cols) ========== -->
+    <div class="lg:col-span-5 flex flex-col gap-4">
+
+      <div class="flex flex-col-reverse sm:flex-row gap-3">
+        <!-- Vertical Thumbnails -->
+        <div class="flex sm:flex-col gap-2.5 overflow-x-auto sm:overflow-y-auto max-h-[460px] no-scrollbar">
+          <button
+            *ngFor="let thumb of thumbImages"
+            type="button"
+            (click)="mainImage = thumb"
+            class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl p-1.5 bg-gray-50 dark:bg-slate-800 border transition-all flex items-center justify-center flex-shrink-0 cursor-pointer"
+            [ngClass]="mainImage === thumb ? 'border-amber-400 ring-2 ring-amber-400/40' : 'border-gray-200 dark:border-slate-700 hover:border-gray-400'"
+          >
+            <img [src]="thumb" alt="Thumbnail" class="max-h-full max-w-full object-contain" />
+          </button>
+        </div>
+
+        <!-- Main Product Display -->
+        <div class="flex-1 relative aspect-square sm:aspect-auto sm:min-h-[440px] bg-gray-50/80 dark:bg-slate-800/60 rounded-3xl p-6 flex items-center justify-center border border-gray-100 dark:border-slate-800 group">
+
+          <!-- Wishlist Heart Button -->
+          <button
+            type="button"
+            (click)="toggleWishlist()"
+            [attr.aria-label]="isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'"
+            class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white dark:bg-slate-800 shadow-md flex items-center justify-center text-gray-400 hover:text-rose-500 transition active:scale-90 z-10"
+          >
+            <i class="fa-solid fa-heart text-base" [ngClass]="isWishlisted ? 'text-rose-500' : 'text-gray-300 dark:text-gray-600'"></i>
+          </button>
+
+          <!-- Discount badge -->
+          <span
+            *ngIf="selectedProduct?.discount"
+            class="absolute top-4 left-4 bg-red-500 text-white text-xs font-black px-2.5 py-1 rounded-full shadow"
+          >
+            -{{ selectedProduct?.discount }}% OFF
+          </span>
+
+          <img
+            [src]="mainImage || selectedProduct?.images?.[0]"
+            [alt]="selectedProduct?.productName"
+            class="max-h-[380px] max-w-full object-contain transition-transform duration-500 group-hover:scale-105"
+          />
+        </div>
       </div>
 
-      <!-- Main Image -->
-      <div class="flex-1 flex items-center justify-center">
-        <img
-          [src]="mainImage || selectedProduct?.images?.[0]"
-          class="max-h-[420px] object-contain rounded-xl"
-          alt="Main product image"
-        />
+      <!-- Action Buttons (Flipkart Iconic Amber / Orange Dual CTA) -->
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button
+          type="button"
+          (click)="addToCart(selectedProduct)"
+          [disabled]="selectedProduct?.stock === 0"
+          class="bg-amber-400 hover:bg-amber-500 active:bg-amber-600 text-slate-950 font-black py-3.5 px-4 rounded-2xl shadow-md transition flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span>ADD TO CART</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="buynow(selectedProduct)"
+          [disabled]="selectedProduct?.stock === 0"
+          class="bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 active:from-orange-700 text-white font-black py-3.5 px-4 rounded-2xl shadow-md transition flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <i class="fa-solid fa-bolt"></i>
+          <span>BUY NOW</span>
+        </button>
       </div>
 
     </div>
 
-    <!-- ========== RIGHT : PRODUCT DETAILS ========== -->
-    <div class="space-y-4">
+    <!-- ========== RIGHT COLUMN : DETAILS, OFFERS, DELIVERY (7 cols) ========== -->
+    <div class="lg:col-span-7 space-y-4">
 
-      <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
-        {{ selectedProduct?.productName }}
-      </h2>
-
-      <p class="text-sm text-gray-500">
-        Brand:
-        <span class="font-medium">{{ selectedProduct?.brand }}</span>
-      </p>
-
-      <p class="text-gray-700 dark:text-gray-300">
-        {{ selectedProduct?.FullDesc }}
-      </p>
-
-      <!-- Rating -->
-      <div class="flex items-center gap-1">
-        <ng-container *ngFor="let i of [1,2,3,4,5]">
-          <span
-            class="text-amber-400 text-lg"
-            [class.opacity-30]="i > Math.round(selectedProduct?.rating)"
-          >★</span>
-        </ng-container>
-        <span class="text-sm text-gray-600 dark:text-gray-400 ml-2">
-          {{ selectedProduct?.rating }}
-          ({{ selectedProduct?.numReviews }} reviews)
+      <!-- Brand + Plus Assured Badge -->
+      <div class="flex items-center gap-3">
+        <span class="text-xs font-black uppercase tracking-wider text-amber-500">
+          {{ selectedProduct?.brand }}
+        </span>
+        <span class="bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded shadow-sm">
+          ⚡ SmartStore PLUS ASSURED
         </span>
       </div>
 
-      <!-- Price -->
-      <div class="space-y-1">
-        <p class="text-3xl font-bold text-primary-600 dark:text-primary-400">
-          ₹{{ selectedProduct?.finalPrice }}
-          <span
-            *ngIf="selectedProduct?.discount"
-            class="ml-3 text-lg text-gray-400 line-through"
-          >
-            ₹{{ selectedProduct?.basePrice }}
+      <!-- Product Name -->
+      <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-gray-900 dark:text-white leading-snug m-0">
+        {{ selectedProduct?.productName }}
+      </h1>
+
+      <!-- Ratings & Reviews Pill -->
+      <div class="flex items-center gap-3 pt-1">
+        <span class="inline-flex items-center gap-1 bg-emerald-600 text-white text-xs font-black px-2.5 py-1 rounded-lg shadow-sm">
+          {{ selectedProduct?.rating || 4.8 }} <i class="fa-solid fa-star text-[9px]"></i>
+        </span>
+        <span class="text-xs text-gray-500 dark:text-gray-400 font-medium">
+          {{ ratingStats.totalRatings | number }} Ratings & {{ ratingStats.totalReviews | number }} Verified Reviews
+        </span>
+        <span class="text-xs text-amber-500 font-bold hidden sm:inline">
+          ★ Amazon's Choice
+        </span>
+      </div>
+
+      <!-- Price Box (2026 Amazon / Flipkart Dynamic Pricing) -->
+      <div class="p-4 rounded-2xl bg-gray-50 dark:bg-slate-800/50 border border-gray-100 dark:border-slate-800">
+        <div class="flex items-baseline gap-3 flex-wrap">
+          <span class="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white">
+            ₹{{ selectedProduct?.finalPrice | number : "1.0-0" }}
           </span>
+          <span *ngIf="selectedProduct?.discount" class="text-base text-gray-400 line-through">
+            ₹{{ selectedProduct?.basePrice | number : "1.0-0" }}
+          </span>
+          <span *ngIf="selectedProduct?.discount" class="text-sm font-black text-emerald-600 dark:text-emerald-400">
+            {{ selectedProduct?.discount }}% off
+          </span>
+          <span
+            *ngIf="selectedProduct?.stockStatus === 'Low Stock'"
+            class="text-xs font-bold text-amber-600 bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300 px-2 py-0.5 rounded-full"
+          >
+            Only {{ selectedProduct?.stock }} left in stock!
+          </span>
+        </div>
+        <p class="text-[11px] text-gray-400 m-0 mt-1">
+          Inclusive of all taxes • Free Shipping on this order
         </p>
+      </div>
+
+      <!-- Bank & Special Offers Accordion (Flipkart 2026) -->
+      <div class="space-y-2 pt-2">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 flex items-center gap-1.5 m-0">
+          <i class="fa-solid fa-tag text-amber-500"></i> Available Offers
+        </h4>
+        <div class="space-y-1.5 text-xs text-gray-700 dark:text-gray-300">
+          <div *ngFor="let offer of bankOffers" class="flex items-start gap-2">
+            <i class="fa-solid fa-circle-check text-emerald-500 text-[11px] mt-0.5 flex-shrink-0"></i>
+            <div>
+              <strong class="text-gray-900 dark:text-white">{{ offer.title }}:</strong>
+              <span class="ml-1 text-gray-600 dark:text-gray-300">{{ offer.desc }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pincode Delivery Checker -->
+      <div class="p-4 rounded-2xl border border-gray-200 dark:border-slate-800 space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-location-dot text-amber-500"></i> Delivery & Services
+          </label>
+        </div>
+
+        <div class="flex gap-2">
+          <input
+            type="text"
+            maxlength="6"
+            [(ngModel)]="enteredPincode"
+            placeholder="Enter Pincode"
+            class="w-48 px-3.5 py-2 rounded-xl text-xs font-bold border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+          />
+          <button
+            type="button"
+            (click)="checkDelivery()"
+            class="px-4 py-2 bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition"
+          >
+            Check
+          </button>
+        </div>
 
         <p
-          *ngIf="selectedProduct?.stockStatus !== 'In Stock'"
-          class="text-red-500 font-semibold"
+          *ngIf="pincodeMessage"
+          class="text-xs font-semibold m-0 flex items-center gap-1"
+          [ngClass]="pincodeDeliverable ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'"
         >
-          {{ selectedProduct?.stockStatus }}
+          <i class="fa-solid" [ngClass]="pincodeDeliverable ? 'fa-truck-fast' : 'fa-circle-xmark'"></i>
+          {{ pincodeMessage }}
         </p>
       </div>
 
-      <!-- Return Policy -->
-      <div class="space-y-1 text-sm text-gray-600 dark:text-gray-400">
-        <p class="flex items-center gap-2">
-          <mat-icon>autorenew</mat-icon>
-          7-day return
-        </p>
-        <p class="flex items-center gap-2">
-          <mat-icon>verified_user</mat-icon>
-          Refund on damaged item
-        </p>
+      <!-- 4 Pillars Trust Badges -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-gray-100 dark:border-slate-800 text-center">
+        <div class="p-2.5 rounded-xl bg-gray-50 dark:bg-slate-800/40">
+          <i class="fa-solid fa-rotate-left text-amber-500 text-sm mb-1"></i>
+          <p class="text-[11px] font-bold text-gray-900 dark:text-white m-0">7-Day Return</p>
+          <span class="text-[10px] text-gray-400">Hassle-free</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-gray-50 dark:bg-slate-800/40">
+          <i class="fa-solid fa-truck-fast text-sky-500 text-sm mb-1"></i>
+          <p class="text-[11px] font-bold text-gray-900 dark:text-white m-0">Free Shipping</p>
+          <span class="text-[10px] text-gray-400">Order > ₹499</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-gray-50 dark:bg-slate-800/40">
+          <i class="fa-solid fa-shield-halved text-emerald-500 text-sm mb-1"></i>
+          <p class="text-[11px] font-bold text-gray-900 dark:text-white m-0">1-Yr Warranty</p>
+          <span class="text-[10px] text-gray-400">Brand certified</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-gray-50 dark:bg-slate-800/40">
+          <i class="fa-solid fa-money-bill-wave text-purple-500 text-sm mb-1"></i>
+          <p class="text-[11px] font-bold text-gray-900 dark:text-white m-0">Pay on Delivery</p>
+          <span class="text-[10px] text-gray-400">Cash / UPI</span>
+        </div>
       </div>
 
-      <!-- Delivery Check -->
-      <div class="space-y-2 pt-2">
-        <label class="text-sm font-medium">Check delivery</label>
-        <input
-          type="text"
-          maxlength="6"
-          placeholder="Enter Pincode"
-          [(ngModel)]="enteredPincode"
-          (blur)="checkDelivery()"
-          class="w-48 px-3 py-2 rounded-lg
-                 border border-gray-300 dark:border-gray-600
-                 bg-white dark:bg-gray-700
-                 focus:outline-none focus:ring-2
-                 focus:ring-primary-400"
-        />
-        <p class="text-sm text-green-600">
-          Free delivery in 3–5 days
+      <!-- Product Description -->
+      <div class="pt-2">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">
+          Product Overview
+        </h4>
+        <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed m-0">
+          {{ selectedProduct?.FullDesc }}
         </p>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="flex gap-4 pt-4">
-
-        <button
-          class="flex-1 bg-primary-600/100 hover:bg-primary-700/90
-                 text-white py-3 rounded-xl font-semibold
-                 shadow-md transition
-                 focus:outline-none focus-visible:ring-4"
-          (click)="addToCart(selectedProduct)"
-        >
-          Add to Cart
-        </button>
-
-        <button
-          class="flex-1 bg-orange-500/100 hover:bg-orange-600/90
-                 text-white py-3 rounded-xl font-semibold
-                 shadow-md transition
-                 focus:outline-none focus-visible:ring-4"
-        >
-          Buy Now
-        </button>
-
       </div>
 
     </div>
+
   </div>
 
-  <!-- ================= TABS ================= -->
-  <mat-tab-group
-    class="mt-10 bg-white dark:bg-gray-800
-           rounded-xl shadow p-4"
-  >
+  <!-- ================= SPECIFICATIONS & REVIEWS TABS ================= -->
+  <div class="max-w-7xl mx-auto mt-8 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-200/70 dark:border-slate-800">
+    <mat-tab-group>
 
-    <!-- Specification -->
-    <mat-tab label="Specification">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Specifications -->
+      <mat-tab label="Product Specifications">
+        <div class="pt-6">
+          <div *ngIf="leftSpecs.length === 0 && rightSpecs.length === 0" class="text-xs text-gray-400 py-4">
+            Standard manufacturer technical specifications apply to this model.
+          </div>
 
-        <table class="w-full text-sm">
-          <tr *ngFor="let row of leftSpecs">
-            <td class="py-2 px-2 font-medium">
-              {{ row?.key | splitCamelCase | titlecase }}
-            </td>
-            <td class="text-gray-600 dark:text-gray-300">
-              {{ formatValue(row?.value) }}
-            </td>
-          </tr>
-        </table>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6" *ngIf="leftSpecs.length > 0 || rightSpecs.length > 0">
+            <table class="w-full text-xs">
+              <tr *ngFor="let row of leftSpecs" class="border-b border-gray-100 dark:border-slate-800">
+                <td class="py-2.5 font-bold text-gray-500 dark:text-gray-400 w-1/2">
+                  {{ row?.key | splitCamelCase | titlecase }}
+                </td>
+                <td class="py-2.5 font-semibold text-gray-900 dark:text-white">
+                  {{ formatValue(row?.value) }}
+                </td>
+              </tr>
+            </table>
 
-        <table class="w-full text-sm">
-          <tr *ngFor="let row of rightSpecs">
-            <td class="py-2 font-medium">
-              {{ row?.key | splitCamelCase | titlecase }}
-            </td>
-            <td class="text-gray-600 dark:text-gray-300">
-              {{ formatValue(row?.value) }}
-            </td>
-          </tr>
-        </table>
-
-      </div>
-    </mat-tab>
-
-    <!-- Reviews -->
-    <mat-tab label="Reviews">
-      <div class="space-y-4">
-        <div class="border-b pb-3">
-          <strong>Arun K.</strong> ★★★★☆
-          <p class="text-gray-600 dark:text-gray-400">
-            Very comfortable and lightweight.
-          </p>
+            <table *ngIf="rightSpecs.length" class="w-full text-xs">
+              <tr *ngFor="let row of rightSpecs" class="border-b border-gray-100 dark:border-slate-800">
+                <td class="py-2.5 font-bold text-gray-500 dark:text-gray-400 w-1/2">
+                  {{ row?.key | splitCamelCase | titlecase }}
+                </td>
+                <td class="py-2.5 font-semibold text-gray-900 dark:text-white">
+                  {{ formatValue(row?.value) }}
+                </td>
+              </tr>
+            </table>
+          </div>
         </div>
-        <div>
-          <strong>Priya S.</strong> ★★★★★
-          <p class="text-gray-600 dark:text-gray-400">
-            Stylish and fits perfectly.
-          </p>
-        </div>
-      </div>
-    </mat-tab>
+      </mat-tab>
 
-  </mat-tab-group>
+      <!-- Ratings & Customer Reviews -->
+      <mat-tab label="Ratings & Reviews">
+        <div class="pt-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+          <!-- Left Score & Star Distribution (4 cols) -->
+          <div class="lg:col-span-4 p-5 rounded-2xl bg-gray-50 dark:bg-slate-800/50 border border-gray-100 dark:border-slate-800">
+            <div class="text-center pb-4 border-b border-gray-200 dark:border-slate-700">
+              <span class="text-4xl font-black text-gray-900 dark:text-white">4.8</span>
+              <div class="flex items-center justify-center gap-1 text-amber-400 my-1 text-sm">
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+              </div>
+              <span class="text-xs text-gray-400">Based on 4,892 verified buyers</span>
+            </div>
+
+            <!-- Star Bars -->
+            <div class="space-y-2 mt-4 text-xs font-semibold">
+              <div class="flex items-center gap-2">
+                <span class="w-8 text-gray-500">5 ★</span>
+                <div class="flex-1 h-2 bg-gray-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full w-[78%]"></div>
+                </div>
+                <span class="w-8 text-right text-gray-400">78%</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-8 text-gray-500">4 ★</span>
+                <div class="flex-1 h-2 bg-gray-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full w-[14%]"></div>
+                </div>
+                <span class="w-8 text-right text-gray-400">14%</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-8 text-gray-500">3 ★</span>
+                <div class="flex-1 h-2 bg-gray-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                  <div class="h-full bg-amber-400 rounded-full w-[5%]"></div>
+                </div>
+                <span class="w-8 text-right text-gray-400">5%</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-8 text-gray-500">2 ★</span>
+                <div class="flex-1 h-2 bg-gray-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                  <div class="h-full bg-orange-400 rounded-full w-[2%]"></div>
+                </div>
+                <span class="w-8 text-right text-gray-400">2%</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-8 text-gray-500">1 ★</span>
+                <div class="flex-1 h-2 bg-gray-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                  <div class="h-full bg-rose-500 rounded-full w-[1%]"></div>
+                </div>
+                <span class="w-8 text-right text-gray-400">1%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Review Items (8 cols) -->
+          <div class="lg:col-span-8 space-y-4">
+            <div
+              *ngFor="let review of productReviews; let last = last"
+              class="pb-4"
+              [ngClass]="!last ? 'border-b border-gray-100 dark:border-slate-800' : ''"
+            >
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center gap-1 bg-emerald-600 text-white font-black text-[11px] px-2 py-0.2 rounded">
+                    {{ review.rating }} ★
+                  </span>
+                  <strong class="text-xs font-bold text-gray-900 dark:text-white">{{ review.title }}</strong>
+                </div>
+                <span class="text-[10px] text-gray-400">{{ review.date }}</span>
+              </div>
+
+              <p class="text-xs text-gray-600 dark:text-gray-300 mt-2 m-0">
+                {{ review.comment }}
+              </p>
+
+              <div class="flex items-center gap-2 mt-2 text-[11px] text-gray-400">
+                <span class="font-bold text-gray-700 dark:text-gray-300">{{ review.name }}</span>
+                <span>•</span>
+                <span class="text-emerald-500 font-semibold flex items-center gap-1">
+                  <i class="fa-solid fa-circle-check text-[10px]"></i> Verified Purchase
+                </span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+  </div>
 
   <!-- ================= SIMILAR PRODUCTS ================= -->
-  <div *ngIf="similarProducts.length > 0" class="mt-12">
-
-    <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">
-      Similar Products
-    </h3>
-
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-
-      <div
-        *ngFor="let product of similarProducts"
-        class="bg-white dark:bg-gray-800
-               rounded-xl shadow hover:shadow-lg
-               p-4 cursor-pointer transition"
-        (click)="navigateToProductDetails(product)"
-      >
-        <img
-          [src]="product.images?.[0]"
-          class="h-40 w-full object-cover rounded-lg mb-2"
-          alt="{{ product.productName }}"
-        />
-        <h4 class="text-sm font-semibold line-clamp-2">
-          {{ product?.productName }}
-        </h4>
-        <p class="font-bold text-primary-600">
-          ₹{{ product?.finalPrice }}
-        </p>
-      </div>
-
+  <section *ngIf="similarProducts.length > 0" class="max-w-7xl mx-auto mt-10">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-black text-gray-900 dark:text-white m-0">
+        Customers Also Viewed
+      </h3>
+      <span class="text-xs font-bold text-amber-500 cursor-pointer hover:underline" routerLink="/">
+        View All
+      </span>
     </div>
-  </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div
+        *ngFor="let p of similarProducts"
+        (click)="navigateToProductDetails(p)"
+        class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-gray-200/70 dark:border-slate-800 shadow-sm hover:shadow-lg hover:-translate-y-1 transition cursor-pointer flex flex-col justify-between"
+      >
+        <div class="aspect-[4/3] bg-gray-50 dark:bg-slate-800 rounded-xl p-2 mb-2 flex items-center justify-center">
+          <img [src]="p.images?.[0]" [alt]="p.productName" class="max-h-full max-w-full object-contain" />
+        </div>
+        <h4 class="text-xs font-bold text-gray-900 dark:text-white line-clamp-2 leading-snug m-0">
+          {{ p.productName }}
+        </h4>
+        <div class="flex items-baseline gap-2 mt-2">
+          <span class="text-sm font-black text-gray-900 dark:text-white">₹{{ p.finalPrice | number : "1.0-0" }}</span>
+          <span *ngIf="p.discount" class="text-[10px] text-gray-400 line-through">₹{{ p.basePrice | number : "1.0-0" }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
 </div>

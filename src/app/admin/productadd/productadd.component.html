@@ -1,152 +1,361 @@
-<mat-card class="m-3">
-  <mat-card-header>
-    <mat-card-title>Create New Product</mat-card-title>
-    <mat-card-subtitle>
-      <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-          <li class="breadcrumb-item"><a href="#">Home</a></li>
-          <li class="breadcrumb-item active" aria-current="page">Product</li>
-        </ol>
-      </nav>
-    </mat-card-subtitle>
-  </mat-card-header>
+<div class="space-y-6">
 
-  <div class="body p-4">
-    <div class="container">
-      <form [formGroup]="mainForm" (ngSubmit)="onSubmit()">
-        <mat-accordion multi>
-          <!-- Basic Details -->
-          <mat-expansion-panel [expanded]="true" [formGroup]="basic">
-            <mat-expansion-panel-header>
-              <mat-panel-title>Basic Details</mat-panel-title>
-            </mat-expansion-panel-header>
-            <div class="grid3 mt-2 ">
-              <mat-form-field appearance="outline">
-                <mat-label>Product Name</mat-label>
-                <input matInput formControlName="productName" />
-              </mat-form-field>
+  <!-- ================= HEADER & QUICK PRESETS ================= -->
+  <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div>
+      <span class="text-xs font-bold text-amber-400 uppercase tracking-widest flex items-center gap-1.5">
+        <i class="fa-solid fa-circle-plus"></i> Catalog Management
+      </span>
+      <h1 class="text-2xl font-black text-white m-0 mt-1">
+        Create New Product SKU
+      </h1>
+      <p class="text-xs text-slate-400 mt-1 m-0">
+        Enter product parameters, real-time profit calculations, and warehouse inventory allocation.
+      </p>
+    </div>
 
-              <mat-form-field appearance="outline">
-                <mat-label>SKU</mat-label>
-                <input matInput formControlName="sku" />
-              </mat-form-field>
-
-              <mat-form-field appearance="outline">
-                <mat-label>Brand</mat-label>
-                <input matInput formControlName="brand" />
-              </mat-form-field>
-
-              <mat-form-field appearance="outline">
-                <mat-label>Category</mat-label>
-                <mat-select formControlName="category" (selectionChange)="onCategoryChange($event.value)">
-                  <mat-option *ngFor="let cat of categoryList" [value]="cat">{{ cat }}</mat-option>
-                </mat-select>
-              </mat-form-field>
-
-              <mat-form-field appearance="outline">
-                <mat-label>Subcategory</mat-label>
-                <input matInput formControlName="subcategory" />
-              </mat-form-field>
-
-              <mat-form-field appearance="outline">
-                <mat-label>Tags</mat-label>
-                <input matInput formControlName="tags" />
-              </mat-form-field>
-            </div>
-            <div class="grid2 ">
-              <mat-form-field appearance="outline">
-                <mat-label>Meta Title</mat-label>
-                <input matInput formControlName="brand" />
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Meta Desc</mat-label>
-                <input matInput formControlName="brand" />
-              </mat-form-field>
-            </div>
-            <mat-form-field appearance="outline">
-              <mat-label>Description</mat-label>
-              <textarea name="" id="" matInput formControlName="fullDescription"></textarea>
-            </mat-form-field>
-
-          </mat-expansion-panel>
-
-          <!-- Pricing -->
-          <mat-expansion-panel [expanded]="true"  [formGroup]="pricing">
-            <mat-expansion-panel-header>
-              <mat-panel-title>Pricing</mat-panel-title>
-            </mat-expansion-panel-header>
-
-            <div class="grid4 mt-2">
-              <mat-form-field appearance="outline">
-                <mat-label>Base Price</mat-label>
-                <input matInput type="number" formControlName="mrp" />
-              </mat-form-field>
-
-              <mat-form-field appearance="outline">
-                <mat-label>Discount %</mat-label>
-                <input matInput type="number" formControlName="discount" />
-              </mat-form-field>
-
-              <mat-form-field appearance="outline">
-                <mat-label>Selling Price</mat-label>
-                <input matInput type="number" formControlName="sellingPrice" />
-              </mat-form-field>
-
-              <mat-form-field appearance="outline">
-                <mat-label>Stock</mat-label>
-                <input matInput type="number" formControlName="stock" />
-              </mat-form-field>
-
-              <mat-form-field appearance="outline">
-                <mat-label>Low Stock Alert</mat-label>
-                <input matInput type="number" formControlName="lowStockAlert" />
-              </mat-form-field>
-
-              <mat-form-field appearance="outline">
-                <mat-label>Shipping Charges</mat-label>
-                <input matInput type="number" formControlName="shippingCharges" />
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Return Window (days)</mat-label>
-                <input matInput type="number" formControlName="returnWindow" />
-              </mat-form-field>
-            </div>
-            <div class="four">
-              <mat-checkbox formControlName="freeShipping" class="inline-checkbox -mt-3">Free Shipping</mat-checkbox>
-              <mat-checkbox formControlName="returnable" class="inline-checkbox -mt-3">Returnable</mat-checkbox>
-              <mat-checkbox formControlName="freeShipping" class="inline-checkbox -mt-3">Is Active</mat-checkbox>
-              <!-- <mat-checkbox formControlName="returnable" class="inline-checkbox -mt-3">Returnable</mat-checkbox> -->
-            </div>
-          </mat-expansion-panel>
-
-          <!-- Specifications -->
-          <mat-expansion-panel>
-            <mat-expansion-panel-header>
-              <mat-panel-title>Specifications</mat-panel-title>
-            </mat-expansion-panel-header>
-
-            <div class="grid mt-2" [formGroup]="specifications">
-              <div *ngFor="let spec of specFields">
-                <mat-form-field appearance="outline" *ngIf="spec.label !='Slot'">
-                  <mat-label>{{ spec.label }}</mat-label>
-                  <input matInput [formControlName]="spec.controlName" />
-                </mat-form-field>
-                <mat-form-field appearance="outline" *ngIf="spec.label =='Slot'">
-                  <mat-label>{{ spec.label }}</mat-label>
-                  <textarea matInput [formControlName]="spec.controlName"></textarea>
-                </mat-form-field>
-              </div>
-            </div>
-          </mat-expansion-panel>
-        </mat-accordion>
-
-        <!-- Submit -->
-        <div class="actions mt-4 text-end float-end">
-          <button mat-raised-button color="primary" type="submit">
-            Create Product
-          </button>
-        </div>
-      </form>
+    <!-- Quick Presets -->
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-xs text-slate-400 font-semibold mr-1">Quick Sample:</span>
+      <button
+        *ngFor="let p of samplePresets"
+        type="button"
+        (click)="applyPreset(p)"
+        class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-[11px] font-bold px-3 py-1.5 rounded-xl border border-slate-700 transition"
+      >
+        {{ p.title }}
+      </button>
     </div>
   </div>
-</mat-card>
+
+  <!-- ================= FORM & LIVE PREVIEW GRID ================= -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- LEFT: FORM (8 cols) -->
+    <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-6">
+
+      <form [formGroup]="productForm" (ngSubmit)="onSubmit()" class="space-y-6">
+
+        <!-- 1. Basic Details -->
+        <div>
+          <h3 class="text-xs font-black uppercase tracking-wider text-amber-400 mb-3 flex items-center gap-1.5">
+            <i class="fa-solid fa-info-circle"></i> 1. Product Identity
+          </h3>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Product Title *</label>
+              <input
+                type="text"
+                formControlName="productName"
+                placeholder="e.g. Apple iPhone 16 Pro Max 256GB"
+                class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 transition"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Brand Name *</label>
+                <input
+                  type="text"
+                  formControlName="brand"
+                  placeholder="e.g. Apple, Sony, Nike"
+                  class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 transition"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Category *</label>
+                <select
+                  formControlName="category"
+                  class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 cursor-pointer"
+                >
+                  <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">SKU Code *</label>
+                <input
+                  type="text"
+                  formControlName="sku"
+                  placeholder="SKU-8921"
+                  class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 transition"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Pricing & Financials Calculator -->
+        <div class="pt-4 border-t border-slate-800">
+          <h3 class="text-xs font-black uppercase tracking-wider text-emerald-400 mb-3 flex items-center gap-1.5">
+            <i class="fa-solid fa-calculator"></i> 2. Pricing & Live Profit Engine
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">MRP Base Price (₹) *</label>
+              <input
+                type="number"
+                formControlName="mrp"
+                class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 transition"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Discount % *</label>
+              <input
+                type="number"
+                formControlName="discount"
+                class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 transition"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Cost Price (COGS in ₹) *</label>
+              <input
+                type="number"
+                formControlName="costPrice"
+                class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 transition"
+              />
+            </div>
+          </div>
+
+          <!-- Real-time Financial Outcome Callout -->
+          <div class="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-950 border border-slate-800">
+            <div>
+              <span class="text-[10px] text-slate-400 font-bold uppercase block">Customer Pays</span>
+              <strong class="text-base font-black text-white">₹{{ calculatedSellingPrice | number }}</strong>
+            </div>
+            <div>
+              <span class="text-[10px] text-slate-400 font-bold uppercase block">Net Profit / Unit</span>
+              <strong class="text-base font-black" [ngClass]="calculatedProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'">
+                {{ calculatedProfit >= 0 ? '+' : '' }}₹{{ calculatedProfit | number }}
+              </strong>
+            </div>
+            <div>
+              <span class="text-[10px] text-slate-400 font-bold uppercase block">Profit Margin</span>
+              <strong class="text-base font-black" [ngClass]="calculatedMargin >= 20 ? 'text-amber-400' : 'text-slate-300'">
+                {{ calculatedMargin }}%
+              </strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Inventory & Image -->
+        <div class="pt-4 border-t border-slate-800">
+          <h3 class="text-xs font-black uppercase tracking-wider text-blue-400 mb-3 flex items-center gap-1.5">
+            <i class="fa-solid fa-boxes-stacked"></i> 3. Inventory & Media
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Warehouse Stock Quantity *</label>
+              <input
+                type="number"
+                formControlName="stock"
+                class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 transition"
+              />
+            </div>
+
+            <!-- Image Source: Local File Upload (MongoDB/Base64) or Web URL -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-bold text-slate-300 m-0">Product Image *</label>
+                <div class="flex items-center gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[10px]">
+                  <button
+                    type="button"
+                    (click)="setImageSourceMode('upload')"
+                    [ngClass]="imageSourceMode === 'upload' ? 'bg-amber-400 !text-slate-950 font-black shadow' : 'text-slate-400 hover:text-white'"
+                    class="px-2 py-0.5 rounded-md transition"
+                  >
+                    <i class="fa-solid fa-upload mr-1"></i>From PC
+                  </button>
+                  <button
+                    type="button"
+                    (click)="setImageSourceMode('url')"
+                    [ngClass]="imageSourceMode === 'url' ? 'bg-amber-400 !text-slate-950 font-black shadow' : 'text-slate-400 hover:text-white'"
+                    class="px-2 py-0.5 rounded-md transition"
+                  >
+                    <i class="fa-solid fa-link mr-1"></i>Web URL
+                  </button>
+                </div>
+              </div>
+
+              <!-- Option A: Upload Local Image from Device -->
+              <div *ngIf="imageSourceMode === 'upload'" class="space-y-2">
+                <input
+                  type="file"
+                  #fileInput
+                  accept="image/png, image/jpeg, image/jpg, image/webp"
+                  (change)="onFileSelected($event)"
+                  class="hidden"
+                />
+
+                <!-- Empty state (Click to browse) -->
+                <div
+                  *ngIf="!selectedFileName"
+                  (click)="fileInput.click()"
+                  class="border-2 border-dashed border-slate-700 hover:border-amber-400 bg-slate-950/60 hover:bg-slate-950 rounded-xl p-3 text-center cursor-pointer transition group"
+                >
+                  <div class="w-8 h-8 mx-auto mb-1 rounded-lg bg-slate-800 group-hover:bg-amber-400/20 text-slate-400 group-hover:text-amber-400 flex items-center justify-center transition">
+                    <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
+                  </div>
+                  <p class="text-xs font-bold text-slate-200 group-hover:text-white m-0">
+                    Click to choose photo from your computer
+                  </p>
+                  <span class="text-[10px] text-slate-400 block mt-0.5">
+                    PNG, JPG, WEBP (Saved directly in MongoDB)
+                  </span>
+                </div>
+
+                <!-- Selected file badge -->
+                <div
+                  *ngIf="selectedFileName"
+                  class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2"
+                >
+                  <div class="flex items-center gap-2.5 overflow-hidden">
+                    <img [src]="previewImageUrl" alt="Thumbnail" class="w-9 h-9 rounded-lg object-cover border border-slate-700 flex-shrink-0" />
+                    <div class="overflow-hidden">
+                      <p class="text-xs font-bold text-white truncate m-0">{{ selectedFileName }}</p>
+                      <span class="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
+                        <i class="fa-solid fa-check"></i> {{ selectedFileSize }} • Ready for MongoDB
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-1 flex-shrink-0">
+                    <button
+                      type="button"
+                      (click)="fileInput.click()"
+                      class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold transition"
+                      title="Change file"
+                    >
+                      Change
+                    </button>
+                    <button
+                      type="button"
+                      (click)="clearSelectedImage(fileInput)"
+                      class="p-1 rounded bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition"
+                      title="Remove"
+                    >
+                      <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Option B: Paste Web URL -->
+              <div *ngIf="imageSourceMode === 'url'">
+                <input
+                  type="text"
+                  formControlName="imageUrl"
+                  placeholder="https://images.unsplash.com/..."
+                  class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 transition"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <label class="block text-xs font-bold text-slate-300 mb-1">Product Description</label>
+            <textarea
+              rows="3"
+              formControlName="fullDescription"
+              class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 transition"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- 4. Badges & Options -->
+        <div class="pt-4 border-t border-slate-800 flex flex-wrap items-center gap-6 text-xs">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" formControlName="isAssured" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-400" />
+            <span class="font-bold text-white">SmartStore Plus Assured</span>
+          </label>
+
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" formControlName="freeShipping" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-400" />
+            <span class="font-bold text-white">Free Express Delivery</span>
+          </label>
+
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" formControlName="isBestSeller" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-400" />
+            <span class="font-bold text-white">Best Seller Ribbon</span>
+          </label>
+        </div>
+
+        <!-- Submit & Actions -->
+        <div class="pt-6 border-t border-slate-800 flex items-center justify-end gap-3">
+          <a
+            routerLink="/admin/prodctmanage"
+            class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs px-5 py-3 rounded-xl transition text-decoration-none"
+          >
+            Cancel
+          </a>
+          <button
+            type="submit"
+            class="bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-slate-950 font-black text-xs px-7 py-3 rounded-xl shadow-lg transition active:scale-95 flex items-center gap-2"
+          >
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Publish Product to Store</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- RIGHT: LIVE PRODUCT CARD PREVIEW (4 cols) -->
+    <div class="lg:col-span-4 space-y-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl sticky top-24">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-black uppercase text-amber-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-eye"></i> Customer Card Preview
+          </span>
+          <span class="text-[10px] text-slate-500 font-mono">Live Rendering</span>
+        </div>
+
+        <!-- Preview Card -->
+        <div class="bg-white dark:bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-lg text-slate-900 dark:text-white">
+          <div class="relative aspect-[4/3] bg-slate-900 flex items-center justify-center p-3">
+            <img
+              [src]="previewImageUrl"
+              alt="Preview"
+              class="max-h-full max-w-full object-contain"
+            />
+            <span *ngIf="productForm.get('discount')?.value" class="absolute top-2 left-2 bg-red-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">
+              -{{ productForm.get('discount')?.value }}% OFF
+            </span>
+          </div>
+
+          <div class="p-4 space-y-2">
+            <span class="text-[10px] font-bold uppercase text-amber-400">
+              {{ productForm.get('brand')?.value || 'BRAND' }} • {{ productForm.get('category')?.value }}
+            </span>
+            <h4 class="text-sm font-bold truncate m-0 text-white">
+              {{ productForm.get('productName')?.value || 'Your Product Title Will Appear Here' }}
+            </h4>
+
+            <div class="flex items-baseline gap-2 pt-1">
+              <span class="text-lg font-black text-white">₹{{ calculatedSellingPrice | number }}</span>
+              <span class="text-xs text-slate-500 line-through">₹{{ productForm.get('mrp')?.value | number }}</span>
+            </div>
+
+            <div class="pt-2 flex items-center justify-between text-[11px] text-slate-400 border-t border-slate-800">
+              <span class="text-emerald-400 font-semibold">⚡ Free 1-Day Delivery</span>
+              <span class="text-slate-400 font-bold">Stock: {{ productForm.get('stock')?.value }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 p-3.5 rounded-2xl bg-slate-950/60 border border-slate-800 text-xs text-slate-400 space-y-1">
+          <p class="font-bold text-white m-0">⚡ Immediate Visibility:</p>
+          <p class="m-0 text-[11px]">Saving this product makes it immediately browsable, searchable, and purchasable in both customer storefront and checkout!</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

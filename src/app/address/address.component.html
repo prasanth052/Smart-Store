@@ -1,8 +1,350 @@
-<div class="mx-auto flex max-w-sm items-center gap-x-4 rounded-xl bg-white p-6 shadow-lg outline outline-black/5 dark:bg-slate-800 dark:shadow-none dark:-outline-offset-1 dark:outline-white/10">
-  <img class="size-12 shrink-0" src="/img/logo.svg" alt="ChitChat Logo" />
-  <div>
-    <div class="text-xl font-medium text-black dark:text-white">ChitChat</div>
-    <p class="text-gray-500 dark:text-gray-400">You have a new message!</p>
+<div class="bg-gray-50/70 dark:bg-slate-950 min-h-screen p-4 sm:p-8 font-sans transition-colors">
+  <div class="max-w-4xl mx-auto">
+
+    <!-- Breadcrumb & Header -->
+    <div class="flex items-center justify-between pb-4 mb-6 border-b border-gray-200/70 dark:border-slate-800">
+      <div>
+        <div class="flex items-center gap-2 text-xs text-gray-500 mb-1">
+          <a routerLink="/" class="hover:text-amber-500 text-decoration-none">Home</a>
+          <i class="fa-solid fa-chevron-right text-[9px]"></i>
+          <span class="text-gray-900 dark:text-gray-200 font-semibold">My Addresses</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white m-0">
+          Manage Delivery Addresses
+        </h1>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 m-0">
+          Select or add an address for lightning-fast 2-hour & 1-day express shipping
+        </p>
+      </div>
+
+      <button
+        *ngIf="!isAddingAddress"
+        type="button"
+        (click)="startAdd()"
+        class="bg-amber-400 hover:bg-amber-500 active:bg-amber-600 text-slate-950 font-black px-5 py-2.5 rounded-2xl text-xs sm:text-sm shadow-md transition active:scale-95 flex items-center gap-2"
+      >
+        <i class="fa-solid fa-plus"></i>
+        <span>ADD NEW ADDRESS</span>
+      </button>
+    </div>
+
+    <!-- ================= ADD / EDIT FORM ================= -->
+    <div
+      *ngIf="isAddingAddress"
+      class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border-2 border-amber-400 shadow-xl mb-8 animate-fadeIn"
+    >
+      <div class="flex items-center justify-between pb-3 mb-6 border-b border-gray-100 dark:border-slate-800">
+        <h3 class="text-base font-black text-gray-900 dark:text-white m-0 flex items-center gap-2">
+          <i class="fa-solid fa-location-dot text-amber-500"></i>
+          {{ editingAddressId ? 'Edit Address' : 'Add a New Delivery Address' }}
+        </h3>
+        <button
+          type="button"
+          (click)="cancelForm()"
+          class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-sm"
+        >
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Alerts -->
+      <div *ngIf="formError" class="p-3 mb-4 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 text-xs font-semibold flex items-center gap-2">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span>{{ formError }}</span>
+      </div>
+
+      <div *ngIf="formSuccess" class="p-3 mb-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 text-xs font-semibold flex items-center gap-2">
+        <i class="fa-solid fa-circle-check"></i>
+        <span>{{ formSuccess }}</span>
+      </div>
+
+      <form (ngSubmit)="saveAddress()" class="space-y-4">
+        <!-- Row 1: Name & Phone -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+              Full Name *
+            </label>
+            <input
+              type="text"
+              [(ngModel)]="formModel.fullName"
+              name="fullName"
+              placeholder="e.g. Prasanth Kuppusamy"
+              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-xs font-semibold text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+              10-Digit Mobile Number *
+            </label>
+            <input
+              type="tel"
+              [(ngModel)]="formModel.phone"
+              name="phone"
+              maxlength="10"
+              placeholder="e.g. 9876543210"
+              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-xs font-semibold text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+          </div>
+        </div>
+
+        <!-- Row 2: Pincode & Locality -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+              Pincode (Auto-fills City/State) *
+            </label>
+            <input
+              type="text"
+              [(ngModel)]="formModel.pincode"
+              (input)="onPincodeChange()"
+              name="pincode"
+              maxlength="6"
+              placeholder="e.g. 600028"
+              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-xs font-bold tracking-wider text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+              Locality / Area / Street *
+            </label>
+            <input
+              type="text"
+              [(ngModel)]="formModel.locality"
+              name="locality"
+              placeholder="e.g. Raja Annamalaipuram"
+              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-xs font-semibold text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+          </div>
+        </div>
+
+        <!-- Row 3: Address (House / Flat) -->
+        <div>
+          <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+            Flat, House no., Building, Company, Apartment *
+          </label>
+          <input
+            type="text"
+            [(ngModel)]="formModel.address"
+            name="address"
+            placeholder="e.g. Flat 4B, Emerald Heights, Greenways Road"
+            class="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-xs font-semibold text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+          />
+        </div>
+
+        <!-- Row 4: City & State -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+              City / District / Town *
+            </label>
+            <input
+              type="text"
+              [(ngModel)]="formModel.city"
+              name="city"
+              placeholder="e.g. Chennai"
+              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-xs font-semibold text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+              State *
+            </label>
+            <select
+              [(ngModel)]="formModel.state"
+              name="state"
+              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-xs font-semibold text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer"
+            >
+              <option *ngFor="let s of indianStates" [value]="s">{{ s }}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 5: Landmark & Alternate Phone -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+              Landmark (Optional)
+            </label>
+            <input
+              type="text"
+              [(ngModel)]="formModel.landmark"
+              name="landmark"
+              placeholder="e.g. Near MRTS Station"
+              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-xs font-semibold text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+              Alternate Phone (Optional)
+            </label>
+            <input
+              type="tel"
+              [(ngModel)]="formModel.alternatePhone"
+              name="alternatePhone"
+              maxlength="10"
+              placeholder="e.g. 9123456780"
+              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-xs font-semibold text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+          </div>
+        </div>
+
+        <!-- Row 6: Address Type -->
+        <div>
+          <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
+            Address Type
+          </label>
+          <div class="flex gap-4">
+            <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-gray-800 dark:text-gray-200">
+              <input
+                type="radio"
+                name="type"
+                value="Home"
+                [(ngModel)]="formModel.type"
+                class="text-amber-500 focus:ring-amber-400"
+              />
+              <span>🏠 Home (All day delivery)</span>
+            </label>
+
+            <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-gray-800 dark:text-gray-200">
+              <input
+                type="radio"
+                name="type"
+                value="Work"
+                [(ngModel)]="formModel.type"
+                class="text-amber-500 focus:ring-amber-400"
+              />
+              <span>🏢 Work (Delivery 10 AM - 5 PM)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Default Checkbox -->
+        <div class="pt-2">
+          <label class="flex items-center gap-2 text-xs font-semibold text-gray-700 dark:text-gray-300 cursor-pointer">
+            <input
+              type="checkbox"
+              [(ngModel)]="formModel.isDefault"
+              name="isDefault"
+              class="rounded text-amber-500 focus:ring-amber-400 w-4 h-4"
+            />
+            <span>Make this my default delivery address</span>
+          </label>
+        </div>
+
+        <!-- Buttons -->
+        <div class="pt-4 flex gap-3">
+          <button
+            type="submit"
+            class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-black px-6 py-2.5 rounded-xl text-xs sm:text-sm shadow-md transition active:scale-95"
+          >
+            SAVE ADDRESS
+          </button>
+          <button
+            type="button"
+            (click)="cancelForm()"
+            class="bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 text-gray-700 dark:text-gray-300 font-bold px-6 py-2.5 rounded-xl text-xs sm:text-sm transition"
+          >
+            CANCEL
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ================= ADDRESSES LIST ================= -->
+    <div class="space-y-4">
+      <div
+        *ngFor="let addr of addresses"
+        (click)="selectAddress(addr)"
+        class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border transition-all duration-200 shadow-sm cursor-pointer relative"
+        [ngClass]="selectedAddressId === addr.id ? 'border-amber-400 ring-2 ring-amber-400/30' : 'border-gray-200/70 dark:border-slate-800 hover:border-gray-300'"
+      >
+        <div class="flex items-start justify-between gap-4">
+          <!-- Left: Selection Radio + Details -->
+          <div class="flex items-start gap-3">
+            <div class="pt-1">
+              <input
+                type="radio"
+                name="selectedAddr"
+                [checked]="selectedAddressId === addr.id"
+                class="w-4 h-4 text-amber-500 focus:ring-amber-400"
+              />
+            </div>
+
+            <div class="space-y-1.5">
+              <!-- Name, Type, Default Badge -->
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-black text-gray-900 dark:text-white">
+                  {{ addr.fullName }}
+                </span>
+                <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300">
+                  {{ addr.type }}
+                </span>
+                <span *ngIf="addr.isDefault" class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400">
+                  DEFAULT
+                </span>
+                <span class="text-xs font-bold text-gray-700 dark:text-gray-300 ml-2">
+                  {{ addr.phone }}
+                </span>
+              </div>
+
+              <!-- Address Lines -->
+              <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed m-0">
+                {{ addr.address }}, {{ addr.locality }}, {{ addr.city }}, {{ addr.state }} - <strong class="text-gray-900 dark:text-white">{{ addr.pincode }}</strong>
+              </p>
+
+              <p *ngIf="addr.landmark" class="text-[11px] text-gray-400 m-0">
+                Landmark: {{ addr.landmark }}
+              </p>
+
+              <!-- Deliver Here CTA (when selected) -->
+              <div *ngIf="selectedAddressId === addr.id" class="pt-3">
+                <button
+                  type="button"
+                  (click)="deliverHere(addr)"
+                  class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs px-6 py-2.5 rounded-xl shadow-md transition active:scale-95 flex items-center gap-2"
+                >
+                  <span>DELIVER TO THIS ADDRESS</span>
+                  <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Edit / Delete Menu -->
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <button
+              type="button"
+              (click)="startEdit(addr)"
+              class="p-2 rounded-xl text-gray-400 hover:text-amber-500 hover:bg-gray-100 dark:hover:bg-slate-800 transition"
+              title="Edit Address"
+            >
+              <i class="fa-solid fa-pen-to-square text-sm"></i>
+            </button>
+            <button
+              type="button"
+              (click)="deleteAddress(addr.id, $event)"
+              class="p-2 rounded-xl text-gray-400 hover:text-rose-500 hover:bg-gray-100 dark:hover:bg-slate-800 transition"
+              title="Delete Address"
+            >
+              <i class="fa-solid fa-trash text-sm"></i>
+            </button>
+            <button
+              *ngIf="!addr.isDefault"
+              type="button"
+              (click)="setDefault(addr, $event)"
+              class="text-[11px] font-bold text-gray-500 hover:text-amber-500 underline ml-1"
+            >
+              Set Default
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
-  <button class="bg-sky-500 hover:bg-sky-700 ...">Save changes</button>
 </div>

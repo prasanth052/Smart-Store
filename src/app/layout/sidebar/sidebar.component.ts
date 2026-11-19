@@ -1,57 +1,47 @@
 import { SharedService } from './../../shared/services/shared.service';
 import { Component, Input, OnInit } from '@angular/core';
-
-import {
-  animate,
-  state,
-  style,
-  transition,
-  trigger,
-} from '@angular/animations';
-import {  Router } from '@angular/router';
-
-
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-sidebar',
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss',
-  animations: [
-    trigger('sidenavState', [
-      state(
-        'open',
-        style({
-          transform: 'translateX(0)',
-          opacity: 1,
-        })
-      ),
-      state(
-        'closed',
-        style({
-          transform: 'translateX(-100%)',
-          opacity: 0,
-        })
-      ),
-      transition('open <=> closed', [animate('300ms ease-in-out')]),
-    ]),
-  ],
 })
-
 export class SidebarComponent implements OnInit {
   @Input() admin: boolean = false;
-  hideNavbar = false;
-  public secondnavbar = false;
-  public Sidebar:any
-  hidesidebar = true;
-  sidenavClass = 'lg';
-  constructor(
-    private SharedService: SharedService, private router: Router ) { }
+  isSidenavOpen = false;
+
+  // Filter state
+  activeCategory: string = '';
+  selectedDiscounts: number[] = [];
+  selectedPrice: any[] = [];
+  selectedRating: number = 0;
+  isAssuredOnly: boolean = false;
+
+  categories = [
+    { name: 'All Categories', key: '' },
+    { name: 'Mobiles', key: 'Mobiles' },
+    { name: 'Electronics', key: 'Electronics' },
+    { name: 'Fashion', key: 'Fashion' },
+    { name: 'Home & Kitchen', key: 'Home & Kitchen' },
+    { name: 'Audio', key: 'Audio' }
+  ];
+
+  discountOptions = [10, 25, 50, 70];
+
+  priceOptions = [
+    { min: 0, max: 499 },
+    { min: 500, max: 999 },
+    { min: 1000, max: 1999 },
+    { min: 2000, max: 10000 },
+    { min: 10000, max: Infinity }
+  ];
 
   adminMenus = [
     {
       key: 'ecommerce',
-      label: 'Ecommerce',
-      icon: 'shopping_cart',
+      label: 'Products',
+      icon: 'inventory_2',
       items: [
         { label: 'All Products', link: '/admin/prodctmanage' },
         { label: 'Add Product', link: '/admin/productadd' }
@@ -60,60 +50,61 @@ export class SidebarComponent implements OnInit {
     {
       key: 'category',
       label: 'Category',
-      icon: 'layers',
-      items: [{ label: 'List', link: '/admin/Catglist' }]
-    },
-    {
-      key: 'attributes',
-      label: 'Attributes',
-      icon: 'inventory_2',
-      items: [{ label: 'Manage', link: '/attributes' }]
+      icon: 'category',
+      items: [{ label: 'List Categories', link: '/admin/Catglist' }]
     },
     {
       key: 'order',
-      label: 'Order',
-      icon: 'add_box',
+      label: 'Orders',
+      icon: 'receipt_long',
       items: [{ label: 'All Orders', link: '/admin/adminordermanage' }]
     },
     {
       key: 'user',
-      label: 'User',
-      icon: 'person',
-      items: [{ label: 'All Users', link: '/users' }]
-    },
-    {
-      key: 'roles',
-      label: 'Roles',
-      icon: 'supervisor_account',
-      items: [{ label: 'All Roles', link: '/roles' }]
+      label: 'Users & Roles',
+      icon: 'people',
+      items: [
+        { label: 'All Users', link: '/users' },
+        { label: 'Roles & Permissions', link: '/roles' }
+      ]
     }
   ];
- isSidenavOpen = false;
-  ngOnInit(): void {
-  this.SharedService.sidenavOpen$.subscribe(isOpen => {
-    this.isSidenavOpen = isOpen;
-  });
 
+  activeSubmenu: string | null = 'ecommerce';
+
+  constructor(
+    private SharedService: SharedService,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    this.SharedService.sidenavOpen$.subscribe((isOpen) => {
+      this.isSidenavOpen = isOpen;
+    });
+
+    this.SharedService.selectedCategory$.subscribe((cat) => {
+      this.activeCategory = cat || '';
+    });
   }
-  activeSubmenu: string | null = null;
 
   toggleSubmenu(menu: string) {
     this.activeSubmenu = this.activeSubmenu === menu ? null : menu;
   }
-  discountOptions = [10, 25, 50, 70];
-  selectedDiscounts: number[] = [];
+
+  selectCategory(categoryKey: string) {
+    this.activeCategory = categoryKey;
+    this.SharedService.setCategory(categoryKey);
+  }
+
   toggleDiscount(value: number) {
     const index = this.selectedDiscounts.indexOf(value);
     if (index > -1) {
-      this.selectedDiscounts.splice(index, 1); // remove if already selected
+      this.selectedDiscounts.splice(index, 1);
     } else {
-      this.selectedDiscounts.push(value); // add if not selected
+      this.selectedDiscounts.push(value);
     }
-    this.SharedService.applyFilter(this.selectedDiscounts, this.selectedPrice);
-
-    console.log('Selected Discounts:', this.selectedDiscounts);
+    this.applyCurrentFilters();
   }
-  selectedPrice: any[] = [];
 
   togglePrice(range: { min: number; max: number }) {
     const index = this.selectedPrice.findIndex(
@@ -124,24 +115,55 @@ export class SidebarComponent implements OnInit {
     } else {
       this.selectedPrice.push(range);
     }
-
-    this.SharedService.applyFilter(this.selectedDiscounts, this.selectedPrice);
-    console.log('Selected price:', this.selectedPrice);
+    this.applyCurrentFilters();
   }
-  priceOptions = [
-    { min: 0, max: 499 },
-    { min: 500, max: 999 },
-    { min: 1000, max: 1999 },
-    { min: 2000, max: Infinity },
-  ];
+
+  setRating(rating: number) {
+    this.selectedRating = this.selectedRating === rating ? 0 : rating;
+    this.applyCurrentFilters();
+  }
+
+  toggleAssured() {
+    this.isAssuredOnly = !this.isAssuredOnly;
+    this.applyCurrentFilters();
+  }
+
+  clearAllFilters() {
+    this.activeCategory = '';
+    this.selectedDiscounts = [];
+    this.selectedPrice = [];
+    this.selectedRating = 0;
+    this.isAssuredOnly = false;
+    this.SharedService.clearAllFilters();
+  }
+
+  hasActiveFilters(): boolean {
+    return (
+      this.activeCategory !== '' ||
+      this.selectedDiscounts.length > 0 ||
+      this.selectedPrice.length > 0 ||
+      this.selectedRating > 0 ||
+      this.isAssuredOnly
+    );
+  }
+
+  private applyCurrentFilters() {
+    this.SharedService.applyFilter(
+      this.selectedDiscounts,
+      this.selectedPrice,
+      this.selectedRating,
+      this.isAssuredOnly
+    );
+  }
+
   getPriceLabel(index: number): string {
     const range = this.priceOptions[index];
     if (range.max === Infinity) {
-      return `₹${range.min} & Above`;
+      return `₹${range.min.toLocaleString()} & Above`;
     } else if (range.min === 0) {
-      return `Under ₹${range.max}`;
+      return `Under ₹${range.max.toLocaleString()}`;
     } else {
-      return `₹${range.min} – ₹${range.max}`;
+      return `₹${range.min.toLocaleString()} – ₹${range.max.toLocaleString()}`;
     }
   }
 }

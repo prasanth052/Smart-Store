@@ -39,6 +39,7 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import { SplitCamelCasePipe  } from '../pipes/split-camel-case.pipe';
 @NgModule({
   declarations: [
@@ -55,7 +56,7 @@ import { SplitCamelCasePipe  } from '../pipes/split-camel-case.pipe';
     FormsModule, ReactiveFormsModule, MatPaginator, MatPaginatorModule, MatAccordion, GoogleMapsModule,
     SidebarModule, RippleModule, MatSort, MatSortModule, MatButtonToggleModule, MatDialogModule,
     AvatarModule, StyleClassModule, MatToolbarModule, MatSidenavModule, MatIconModule, MatListModule,
-    MatSnackBarModule, MatTooltipModule
+    MatSnackBarModule, MatTooltipModule, MatSelectModule
   ]
 })
 export class ProductsModule { }

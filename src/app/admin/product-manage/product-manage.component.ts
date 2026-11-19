@@ -1,247 +1,145 @@
-import { SharedService } from './../../shared/services/shared.service';
-import { AdminserviceService } from './../service/adminservice.service';
-import { ApiService } from './../../core/api.service';
-import {
-  AfterViewInit,
-  Component,
-  OnInit,
-  signal,
-  ViewChild,
-} from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
+import { Component, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { isPlatformBrowser } from '@angular/common';
 import { MatTableDataSource } from '@angular/material/table';
-
+import { MatPaginator } from '@angular/material/paginator';
+import { ProductService } from '../../core/product.service';
 
 @Component({
   selector: 'app-product-manage',
   templateUrl: './product-manage.component.html',
   styleUrls: ['./product-manage.component.scss'],
 })
-export class ProductManageComponent implements OnInit, AfterViewInit {
+export class ProductManageComponent implements OnInit {
+  isBrowser: boolean;
   dataSource = new MatTableDataSource<any>();
-  originalData: any[] = [];
+  allProducts: any[] = [];
 
-  selectedStock: string[] = [];
-  selectedItemDeliver: string[] = [];
-  ordersFilter: string = 'all';
+  // Filter models
+  searchTerm: string = '';
+  selectedCategory: string = 'all';
+  selectedStockStatus: string = 'all';
 
-  ProductDeliver = [
-    { label: 'Publish', key: 'Publish' },
-    { label: 'Draft', key: 'draft' },
-  ];
+  categories: string[] = ['all', 'Mobiles', 'Electronics', 'Audio', 'Fashion', 'Home & Kitchen'];
 
-  allColumns = [
-    { def: 'Sno', label: 'Sno', visible: true },
-    { def: 'productName', label: 'Product Name', visible: true },
-    { def: 'brand', label: 'Brand', visible: true },
-    { def: 'category', label: 'Category', visible: true },
-    { def: 'basePrice', label: 'Base Price', visible: true },
-    { def: 'finalPrice', label: 'Final Price', visible: true },
-    { def: 'stock', label: 'Stock', visible: true },
-    { def: 'stockStatus', label: 'Stock Status', visible: true },
-    { def: 'actions', label: 'Actions', visible: true },
-  ];
-
-  Stock: any[] = [
-    { label: 'All', key: 'all' }, // Default filter
-  ];
+  // Editing state modal
+  editingProduct: any | null = null;
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
   constructor(
-    private ApiService: ApiService,private SharedService:SharedService,
-
-    private Adminservice: AdminserviceService
-  ) {}
-
-  ngAfterViewInit() {
-    this.dataSource.paginator = this.paginator;
+    private productService: ProductService,
+    private router: Router,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+    this.isBrowser = isPlatformBrowser(this.platformId);
   }
 
   ngOnInit(): void {
-    this.ApiService.getAllproducts().subscribe({
-      next: (res: any) => {
-        this.originalData = res;
-        this.originalData = this.originalData.map((item: any, i: number) => ({
-          Sno: i + 1,
-          ...item,
-        }));
-        this.dataSource.data = [...this.originalData];
-        this.buildFilterOptions(this.originalData);
-        console.log(this.dataSource.data);
-      },
-      error: (err) => {
-        console.error('Error loading products:', err);
-      },
+    this.productService.products$.subscribe((products) => {
+      this.allProducts = products || [];
+      this.applyFilters();
     });
+  }
 
-    this.dataSource.filterPredicate = (data: any, filter: string) => {
-      const searchFilter = filter.trim().toLowerCase();
-      const status = data.stockStatus?.toLowerCase() || 'not_updated';
-      return (
-        status.includes(this.ordersFilter.toLowerCase()) &&
-        Object.values(data).some((val) =>
-          String(val).toLowerCase().includes(searchFilter)
-        )
+  applyFilters(): void {
+    let filtered = [...this.allProducts];
+
+    // Search query
+    if (this.searchTerm.trim()) {
+      const q = this.searchTerm.toLowerCase().trim();
+      filtered = filtered.filter(
+        (p) =>
+          p.productName?.toLowerCase().includes(q) ||
+          p.brand?.toLowerCase().includes(q) ||
+          p.sku?.toLowerCase().includes(q) ||
+          p.category?.toLowerCase().includes(q)
       );
-    };
-  }
-  // Stock
-  buildFilterOptions(data: any[]): void {
-    const normalize = (
-      val: string | undefined | null,
-      fallback: string = 'Not Updated'
-    ) => {
-      return val?.trim() ? val.trim() : fallback;
-    };
-
-    const toTitleCase = (str: string) =>
-      str
-        .toLowerCase()
-        .split(' ')
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(' ');
-
-    // === Stock Status Filter ===
-    const stockSet = new Set<string>();
-    data.forEach((item) =>
-      stockSet.add(normalize(item.stockStatus, 'Not Updated').toLowerCase())
-    );
-
-    const sortedStock = Array.from(stockSet).sort((a, b) => a.localeCompare(b));
-    this.Stock = [
-      { label: 'All', key: 'all' },
-      ...sortedStock.map((status) => ({
-        label:
-          status === 'not updated' ? 'Stock Not Updated' : toTitleCase(status),
-        key: status,
-      })),
-    ];
-
-    // === Brand Filter ===
-    const brandSet = new Set<string>();
-    data.forEach((item) => {
-      const normalized = normalize(item.brand, 'Not Updated').toLowerCase();
-      brandSet.add(normalized);
-    });
-
-    const sortedBrands = Array.from(brandSet).sort((a, b) =>
-      a.localeCompare(b)
-    );
-    this.uniqueBrands = [
-      { label: 'All', key: 'all' },
-      ...sortedBrands.map((brand) => ({
-        label:
-          brand === 'not updated' ? 'Brand Not Updated' : brand.toUpperCase(),
-        key: brand, // now all lowercase
-      })),
-    ];
-
-    console.log('✅ Stock Filters:', this.Stock);
-    console.log('✅ Brand Filters:', this.uniqueBrands);
-  }
-
-  uniqueBrands: any;
-  selectedBrand: any = 'all';
-  getUniqueBrands(): void {
-    const brands = new Set<string>();
-    this.originalData.forEach((item) => {
-      if (item.brand) brands.add(item.brand);
-    });
-    this.uniqueBrands = Array.from(brands);
-  }
-  onStockFilterChange(value: any): void {
-    this.ordersFilter = value; // ✅ value is already the selected key (not an event)
-    this.applyCombinedFilters();
-  }
-
-  onBrandFilterChange(selected: any): void {
-    this.selectedBrand = selected; // Store the full { label, key } object
-    this.applyCombinedFilters();
-  }
-  applyCombinedFilters(searchValue: string = ''): void {
-    const search = searchValue.trim().toLowerCase();
-
-    this.dataSource.data = this.originalData.filter((item) => {
-      const stockStatus = (item.stockStatus || 'not updated')
-        .trim()
-        .toLowerCase();
-      const brand = (item.brand || 'not updated').trim().toLowerCase();
-
-      const selectedStock = this.ordersFilter?.toLowerCase() || 'all';
-      const selectedBrand = this.selectedBrand?.key?.toLowerCase() || 'all';
-
-      const matchStock =
-        selectedStock === 'all' || stockStatus === selectedStock;
-      const matchBrand = selectedBrand === 'all' || brand === selectedBrand;
-
-      const matchesSearch = Object.values(item).some((val) =>
-        String(val).toLowerCase().includes(search)
-      );
-
-      return matchStock && matchBrand && matchesSearch;
-    });
-  }
-
-  Search(e: any): void {
-    const value = (e.target.value || '').trim().toLowerCase();
-    this.applyCombinedFilters(value);
-  }
-
-  editRowId: string | null = null;
-  originalRow: any;
-  isSidenavOpen: boolean = true;
-  editingCell = {
-    rowId: null,
-    field: null,
-  };
-  editProduct(row: any) {
-    this.SharedService.toggle();
-    this.originalRow = { ...row };
-    this.editRowId = row._id;
-  }
-
-  saveProduct(row: any) {
-    this.editRowId = null;
-    const updateData: any = { id: row._id };
-
-    for (const key in row) {
-      if (key !== '_id' && this.originalRow[key] !== row[key]) {
-        updateData[key] = row[key];
-      }
     }
 
-    if (Object.keys(updateData).length === 1) {
-      alert('No changes detected.');
+    // Category
+    if (this.selectedCategory !== 'all') {
+      filtered = filtered.filter(
+        (p) => p.category?.toLowerCase() === this.selectedCategory.toLowerCase()
+      );
+    }
+
+    // Stock Status
+    if (this.selectedStockStatus !== 'all') {
+      filtered = filtered.filter(
+        (p) => p.stockStatus?.toLowerCase() === this.selectedStockStatus.toLowerCase()
+      );
+    }
+
+    this.dataSource.data = filtered;
+    if (this.paginator) {
+      this.dataSource.paginator = this.paginator;
+    }
+  }
+
+  // Edit Product Modal
+  openEditModal(product: any): void {
+    this.editingProduct = { ...product };
+  }
+
+  closeEditModal(): void {
+    this.editingProduct = null;
+  }
+
+  onEditImageFileSelected(event: any): void {
+    const file: File = event.target.files?.[0];
+    if (!file || !this.editingProduct) return;
+
+    if (!file.type.startsWith('image/')) {
+      alert('Please select a valid image file (PNG, JPG, WEBP).');
       return;
     }
 
-    this.Adminservice.updateProduct(updateData).subscribe({
-      next: (res: any) => {
-        alert(res.message);
-      },
-      error: (err) => {
-        console.error('Update failed:', err);
-        alert(err.message);
-      },
-    });
+    if (file.size > 5 * 1024 * 1024) {
+      alert('File size exceeds 5MB! Please select an image under 5MB.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const base64Data = reader.result as string;
+      this.editingProduct.images = [base64Data];
+    };
+    reader.readAsDataURL(file);
   }
 
-  cancelEdit() {
-    this.editRowId = null;
+  saveProductEdit(): void {
+    if (!this.editingProduct) return;
+
+    this.productService.updateProduct(this.editingProduct);
+    alert(`Product "${this.editingProduct.productName}" updated successfully!`);
+    this.closeEditModal();
   }
 
-  deleteProduct(row: any) {
-    // Placeholder for delete logic
-    console.log('Deleting product:', row);
+  // Quick Restock on row
+  quickRestock(product: any, amount: number): void {
+    this.productService.restockProduct(product._id, amount);
+    alert(`Restocked +${amount} units for ${product.productName}.`);
   }
 
-  get visibleColumns(): string[] {
-    return this.allColumns.filter((col) => col.visible).map((col) => col.def);
+  // Delete product
+  deleteProduct(product: any): void {
+    if (confirm(`Are you sure you want to remove "${product.productName}" from the catalog?`)) {
+      this.productService.deleteProduct(product._id);
+      alert(`Product "${product.productName}" has been removed from catalog.`);
+    }
   }
 
-  hideMultipleSelectionIndicator = signal(false);
-  toggleMultipleSelectionIndicator() {
-    this.hideMultipleSelectionIndicator.update((v) => !v);
+  // Computed metrics
+  get inStockCount(): number {
+    return this.allProducts.filter((p) => p.stockStatus === 'In Stock').length;
+  }
+
+  get lowStockCount(): number {
+    return this.allProducts.filter((p) => p.stockStatus === 'Low Stock').length;
+  }
+
+  get totalInventoryProfit(): number {
+    return this.allProducts.reduce((sum, p) => sum + ((p.profit || 0) * (p.stock || 0)), 0);
   }
 }

@@ -1,78 +1,57 @@
-import { Component, OnInit, signal } from '@angular/core';
-import { MatTableDataSource } from '@angular/material/table';
+import { Component, OnInit } from '@angular/core';
+
+interface CategoryItem {
+  id: string;
+  name: string;
+  icon: string;
+  itemCount: number;
+  revenue: number;
+  growth: string;
+  status: 'Active' | 'Draft';
+}
 
 @Component({
   selector: 'app-category-list',
   templateUrl: './category-list.component.html',
-  styleUrl: './category-list.component.scss'
+  styleUrls: ['./category-list.component.scss'],
 })
 export class CategoryListComponent implements OnInit {
-  dataSource = new MatTableDataSource<any>();
-  filteredDataSource = new MatTableDataSource<any>();
-  stockFilter = 'all';
-
-  allColumns = [
-    { def: 'name', label: 'Product Name', visible: true },
-    { def: 'category', label: 'Category', visible: true },
-    { def: 'price', label: 'Price', visible: true },
-    { def: 'stock', label: 'Stock', visible: true }
+  categories: CategoryItem[] = [
+    { id: 'cat-1', name: 'Mobiles & Tablets', icon: '📱', itemCount: 42, revenue: 1240000, growth: '+22.5%', status: 'Active' },
+    { id: 'cat-2', name: 'Electronics & Laptops', icon: '💻', itemCount: 38, revenue: 680000, growth: '+14.2%', status: 'Active' },
+    { id: 'cat-3', name: 'Audio & Wearables', icon: '🎧', itemCount: 29, revenue: 390000, growth: '+31.0%', status: 'Active' },
+    { id: 'cat-4', name: 'Fashion & Sneakers', icon: '👟', itemCount: 54, revenue: 310000, growth: '+18.8%', status: 'Active' },
+    { id: 'cat-5', name: 'Home & Smart Living', icon: '🏠', itemCount: 24, revenue: 225600, growth: '+9.4%', status: 'Active' }
   ];
 
+  isAddingCategory: boolean = false;
+  newCatName: string = '';
+  newCatIcon: string = '📦';
 
-  ngOnInit(): void {
-    // Sample data
-    const products = [
-      { name: 'Phone', category: 'Electronics', price: 20000, stock: 50 },
-      { name: 'Shirt', category: 'Clothing', price: 999, stock: 0 },
-      { name: 'Laptop', category: 'Electronics', price: 75000, stock: 5 },
-      { name: 'Shoes', category: 'Footwear', price: 1999, stock: 10 }
-    ];
+  ngOnInit(): void {}
 
-    this.dataSource.data = products;
-    this.filteredDataSource.data = products;
-    this.visibleColumnDefs = this.allColumns.filter(c => c.visible).map(c => c.def);
-  this.filteredDataSource.data = [...this.dataSource.data];
-}
-visibleColumnDefs: string[] = [];
-get visibleColumns() {
-  return this.allColumns
-    .filter(col => this.visibleColumnDefs.includes(col.def))
-    .map(col => col.def)
-    .concat('actions');
-}
-  applyFilter(event: any) {
-    this.hideMultipleSelectionIndicator.update(value => !value);
-    const value = (event.target as HTMLInputElement).value.trim().toLowerCase();
-    this.filteredDataSource.data = this.dataSource.data.filter((product: { [s: string]: unknown; } | ArrayLike<unknown>) =>
-      Object.values(product).some(val =>
-        String(val).toLowerCase().includes(value)
-      ) && this.matchesStockFilter(product)
-    );
-  }
-    hideMultipleSelectionIndicator = signal(false);
-  toggleMultipleSelectionIndicator() {
-    this.hideMultipleSelectionIndicator.update(value => !value);
-  }
-  applyStockFilter() {
-    this.filteredDataSource.data = this.dataSource.data.filter((product: any) =>
-      this.matchesStockFilter(product)
-    );
+  toggleStatus(cat: CategoryItem): void {
+    cat.status = cat.status === 'Active' ? 'Draft' : 'Active';
   }
 
-  matchesStockFilter(product: any): boolean {
-    switch (this.stockFilter) {
-      case 'instock': return product.stock > 10;
-      case 'outstock': return product.stock === 0;
-      case 'lowstock': return product.stock > 0 && product.stock <= 10;
-      default: return true;
+  saveCategory(): void {
+    if (!this.newCatName.trim()) {
+      alert('Please enter a category name.');
+      return;
     }
-  }
 
-  editProduct(product: any) {
-    console.log('Edit', product);
-  }
+    this.categories.push({
+      id: `cat-${Date.now()}`,
+      name: this.newCatName.trim(),
+      icon: this.newCatIcon || '📦',
+      itemCount: 0,
+      revenue: 0,
+      growth: 'New',
+      status: 'Active'
+    });
 
-  deleteProduct(product: any) {
-    console.log('Delete', product);
+    this.newCatName = '';
+    this.isAddingCategory = false;
+    alert('Category created successfully!');
   }
 }
