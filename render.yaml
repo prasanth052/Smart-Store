@@ -1,0 +1,20 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Must live at the repository root for Render to discover it.
+# Deploy with: New + > Blueprint, then point Render at this repository.
+services:
+  - type: web
+    name: smart-store-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: BackEnd Mongodb   # the API lives in a subfolder of this monorepo
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: MONGO_URI
+        sync: false   # set this in the Render dashboard; never commit it
+      - key: CORS_ORIGIN
+        sync: false   # e.g. https://your-frontend.vercel.app

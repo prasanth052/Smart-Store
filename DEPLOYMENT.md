@@ -1,13 +1,15 @@
 # Deployment
 
-This project is two independently deployed pieces, each with its own GitHub repo:
+This is a single repository (`prasanth052/Smart-Store`) holding two deployable
+projects in subfolders:
 
-| Piece | Folder | Repo | Host |
-|---|---|---|---|
-| API | `BackEnd Mongodb` | `prasanth052/E-Commerece` | **Render** (web service) |
-| Web app | `Prasanth - Ecommerce` | `prasanth052/E-Commerece-Website` | **Vercel** or **Netlify** (static) |
-| Database | – | – | **MongoDB Atlas** |
+| Piece | Folder | Host |
+|---|---|---|
+| API | `BackEnd Mongodb` | **Render** (web service) |
+| Web app | `Prasanth - Ecommerce` | **Vercel** or **Netlify** (static) |
+| Database | – | **MongoDB Atlas** |
 
+Both hosts build from this one repo and each is told which subfolder to use.
 Deploy the API first — the web app's API URL is baked in at build time.
 
 ---
@@ -25,11 +27,12 @@ can reach it:
 
 ## 2. API on Render
 
-The repo contains [`render.yaml`](BackEnd%20Mongodb/render.yaml), so Render can
-configure the service itself.
+[`render.yaml`](render.yaml) sits at the repository root (Render only discovers
+blueprints there) and sets `rootDir: BackEnd Mongodb`, so Render installs and
+runs inside that subfolder.
 
 1. [dashboard.render.com](https://dashboard.render.com) → **New +** →
-   **Blueprint** → connect `prasanth052/E-Commerece`.
+   **Blueprint** → connect `prasanth052/Smart-Store`.
 2. Render reads `render.yaml` and creates the `smart-store-api` web service.
 3. Set the two secrets it asks for (they are deliberately not in the repo):
    - `MONGO_URI` — the Atlas connection string
@@ -44,8 +47,9 @@ curl https://smart-store-api.onrender.com/health
 Expect `{"status":"ok","database":"connected",...}`. If `database` says
 `disconnected`, the Atlas network allowlist or `MONGO_URI` is wrong.
 
-To set it up manually instead of via the blueprint: root directory = repo root,
-build command `npm install`, start command `npm start`, health check `/health`.
+Setting it up manually instead of via the blueprint: **Root Directory** =
+`BackEnd Mongodb`, build command `npm install`, start command `npm start`,
+health check path `/health`.
 
 **Free tier caveat:** the service sleeps after ~15 minutes idle and takes
 ~30–50s to wake. `ApiService.getAllproducts()` already retries twice to absorb
@@ -61,17 +65,20 @@ this.
    ```
 
    Angular inlines this at build time, so changing it later requires a redeploy.
-2. [vercel.com/new](https://vercel.com/new) → import `prasanth052/E-Commerece-Website`.
-3. Leave every build setting alone — [`vercel.json`](Prasanth%20-%20Ecommerce/vercel.json)
-   already specifies the build command, output directory and the SPA rewrite.
+2. [vercel.com/new](https://vercel.com/new) → import `prasanth052/Smart-Store`.
+3. **Set Root Directory to `Prasanth - Ecommerce`.** This is the one setting you
+   must change by hand — without it Vercel builds the repository root, finds no
+   Angular app, and fails. Everything else comes from
+   [`vercel.json`](Prasanth%20-%20Ecommerce/vercel.json) (build command, output
+   directory, SPA rewrite).
 4. Deploy, then put the resulting origin into `CORS_ORIGIN` on Render.
 
 ### …or Netlify
 
-[`netlify.toml`](Prasanth%20-%20Ecommerce/netlify.toml) holds the same
-configuration. Import the repo at
-[app.netlify.com/start](https://app.netlify.com/start) and accept the detected
-settings. Then add the Netlify origin to `CORS_ORIGIN` on Render.
+[`netlify.toml`](netlify.toml) at the repository root already carries
+`base = "Prasanth - Ecommerce"`, so no manual path setting is needed. Import the
+repo at [app.netlify.com/start](https://app.netlify.com/start) and accept the
+detected settings. Then add the Netlify origin to `CORS_ORIGIN` on Render.
 
 ---
 
@@ -104,3 +111,10 @@ cd "Prasanth - Ecommerce" && npm install && npm start
 `ng serve` swaps in `environment.development.ts`, which points at
 `http://localhost:5050/api`. Copy `BackEnd Mongodb/.env.example` to `.env` and
 fill in `MONGO_URI` first.
+
+## Repository history
+
+The two projects were previously separate repositories (`E-Commerece` and
+`E-Commerece-Website`) referenced here as submodule gitlinks. They were brought
+in with subtree merges, so their full commit history is reachable from this
+repo's history. The old remotes are no longer used — push to `Smart-Store` only.

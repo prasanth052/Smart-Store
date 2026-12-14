@@ -1,4 +1,7 @@
+# Netlify reads this from the repository root. `base` points it at the Angular
+# app inside this monorepo; `command` and `publish` are relative to that base.
 [build]
+  base = "Prasanth - Ecommerce"
   command = "npm run build:static"
   publish = "dist/prasanth/browser"
 
