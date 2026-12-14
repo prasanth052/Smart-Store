@@ -90,6 +90,10 @@
                   "with": "src/environments/environment.development.ts"
                 }
               ]
+            },
+            "static": {
+              "ssr": false,
+              "prerender": false
             }
           },
           "defaultConfiguration": "production"
