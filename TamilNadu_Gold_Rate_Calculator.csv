@@ -1,0 +1,37 @@
+TAMIL NADU GOLD MARKET PRICE CALCULATOR (DAILY TRACKER)
+"Instructions: Enter your daily International Gold Rate ($/oz) in cell B5 and USD/INR rate in cell B6."
+
+"--- 1. DAILY USER INPUTS ---",Value,Notes
+"International Gold Rate (USD / Troy Ounce)",3556.00,"<- UPDATE DAILY (USD/oz from COMEX / Kitco / Live Spot)"
+"USD to INR Exchange Rate (INR / USD)",93.00,"<- Auto-fetched via ExchangeRate-API"
+"Import Duty & Cess (%)",0.06," (5% BCD + 1% AIDC = 6%)"
+"Local Market / Association Premium (%)",0.1141," (0% for pure landed; ~11.4% to match LiveChennai / MJDMA)"
+"Troy Ounce to Grams Constant",31.1035," (1 Troy Ounce = 31.1035 Grams)"
+"GST on Gold (%)",0.03," (3% GST)"
+
+"--- 2. LANDED COST BREAKDOWN ---",Value,Unit
+"Base Price per Gram (USD)","=B5/B9",USD / Gram
+"Base Price per Gram (INR)","=B13*B6",INR / Gram (ex-duty)
+"Import Customs Duty (6%)","=B14*B7",INR / Gram
+"Landed Import Cost (ex-premium)","=B14+B15",INR / Gram (at Chennai Port/Airport)
+"Local Market Premium / MJDMA Margin","=B16*B8",INR / Gram (Association spread)
+"Effective 24K Benchmark (INR/g)","=B16+B17",INR / Gram
+
+"--- 3. TAMIL NADU DAILY BOARD RATES (MJDMA / LiveChennai Format) ---",Rate per 1 Gram (INR),Rate per 8 Grams / 1 Sovereign (INR)
+"Pure Gold - 24K (999 Fineness)","=ROUND(B18, 0)","=B22*8"
+"Standard Gold - 22K (916 Hallmark)","=ROUND(B22*(22/24), 0)","=B23*8"
+
+"--- 4. RETAIL PURCHASE PRICE (INCL. 3% GST) ---",Retail Price per 1 Gram (INR),Retail Price per 8 Grams (INR)
+"Pure Gold - 24K (with 3% GST)","=ROUND(B22*(1+B10), 0)","=B27*8"
+"Standard Gold - 22K (with 3% GST)","=ROUND(B23*(1+B10), 0)","=B28*8"
+
+"--- 5. JEWELLERY ESTIMATION CALCULATOR (OPTIONAL) ---",Input Value,Unit
+"Ornament Type / Category","Rings / Studs / Daily Wear","(Reference standard)"
+"Enter Ornament Weight (Grams)",16.00,"Grams (e.g. 2 Sovereigns / Pavans = 16g)"
+"Enter Wastage / VA (%)",0.12,"<- EDITABLE: Coins 2%, Chains 8%, Bangles 10%, Earrings 12-14%, Antique 18%, Bridal 22%"
+"22K Gold Cost","=B33*B23",INR
+"Making Charges / Wastage Value","=B35*B34",INR
+"Subtotal (Gold + Making)","=B35+B36",INR
+"GST on Total (3%)","=ROUND(B37*B10, 0)",INR
+"Hallmarking Charge (HUID) + GST",53.10,"Flat fee per jewel (INR 45 + 18% GST)"
+"Total Estimated Invoice Bill","=ROUND(B37+B38+B39, 0)",INR

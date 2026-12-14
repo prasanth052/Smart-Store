@@ -17,46 +17,97 @@
     <!-- ========== LEFT COLUMN : GALLERY & ACTION BUTTONS (5 cols) ========== -->
     <div class="lg:col-span-5 flex flex-col gap-4">
 
-      <div class="flex flex-col-reverse sm:flex-row gap-3">
-        <!-- Vertical Thumbnails -->
-        <div class="flex sm:flex-col gap-2.5 overflow-x-auto sm:overflow-y-auto max-h-[460px] no-scrollbar">
+      <div class="flex flex-col-reverse sm:flex-row gap-3 relative">
+        <!-- Vertical Thumbnails (Flipkart Style Gallery with Hover & Click) -->
+        <div class="flex sm:flex-col gap-2.5 overflow-x-auto sm:overflow-y-auto max-h-[480px] no-scrollbar flex-shrink-0">
           <button
-            *ngFor="let thumb of thumbImages"
+            *ngFor="let thumb of thumbImages; let i = index"
             type="button"
-            (click)="mainImage = thumb"
-            class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl p-1.5 bg-gray-50 dark:bg-slate-800 border transition-all flex items-center justify-center flex-shrink-0 cursor-pointer"
-            [ngClass]="mainImage === thumb ? 'border-amber-400 ring-2 ring-amber-400/40' : 'border-gray-200 dark:border-slate-700 hover:border-gray-400'"
+            (mouseenter)="setActiveImage(thumb)"
+            (click)="setActiveImage(thumb)"
+            class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl p-1.5 bg-gray-50 dark:bg-slate-800 border transition-all flex items-center justify-center flex-shrink-0 cursor-pointer relative group"
+            [ngClass]="mainImage === thumb ? 'border-amber-400 ring-2 ring-amber-400/50 shadow-sm' : 'border-gray-200 dark:border-slate-700 hover:border-gray-400 dark:hover:border-slate-500'"
+            [title]="'View image angle ' + (i + 1)"
           >
-            <img [src]="thumb" alt="Thumbnail" class="max-h-full max-w-full object-contain" />
+            <img [src]="thumb" alt="Thumbnail" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" />
+            <span *ngIf="mainImage === thumb" class="absolute bottom-1 right-1 w-2 h-2 rounded-full bg-amber-400 shadow"></span>
           </button>
         </div>
 
-        <!-- Main Product Display -->
-        <div class="flex-1 relative aspect-square sm:aspect-auto sm:min-h-[440px] bg-gray-50/80 dark:bg-slate-800/60 rounded-3xl p-6 flex items-center justify-center border border-gray-100 dark:border-slate-800 group">
-
-          <!-- Wishlist Heart Button -->
-          <button
-            type="button"
-            (click)="toggleWishlist()"
-            [attr.aria-label]="isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'"
-            class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white dark:bg-slate-800 shadow-md flex items-center justify-center text-gray-400 hover:text-rose-500 transition active:scale-90 z-10"
+        <!-- Main Product Display with Flipkart Magnifier Lens & Zoom -->
+        <div class="flex-1 relative">
+          <div
+            #zoomContainer
+            (mousemove)="onMouseMove($event, zoomContainer)"
+            (mouseenter)="onMouseEnter()"
+            (mouseleave)="onMouseLeave()"
+            (click)="openLightbox()"
+            class="relative aspect-square sm:aspect-auto sm:min-h-[460px] bg-white dark:bg-slate-800/60 rounded-3xl p-6 flex items-center justify-center border border-gray-200/80 dark:border-slate-800 cursor-crosshair overflow-hidden select-none shadow-sm"
           >
-            <i class="fa-solid fa-heart text-base" [ngClass]="isWishlisted ? 'text-rose-500' : 'text-gray-300 dark:text-gray-600'"></i>
-          </button>
+            <!-- Wishlist Heart Button -->
+            <button
+              type="button"
+              (click)="toggleWishlist(); $event.stopPropagation()"
+              [attr.aria-label]="isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'"
+              class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white dark:bg-slate-800 shadow-md flex items-center justify-center text-gray-400 hover:text-rose-500 transition active:scale-90 z-20 cursor-pointer"
+            >
+              <i class="fa-solid fa-heart text-base" [ngClass]="isWishlisted ? 'text-rose-500' : 'text-gray-300 dark:text-gray-600'"></i>
+            </button>
 
-          <!-- Discount badge -->
-          <span
-            *ngIf="selectedProduct?.discount"
-            class="absolute top-4 left-4 bg-red-500 text-white text-xs font-black px-2.5 py-1 rounded-full shadow"
+            <!-- Discount badge -->
+            <span
+              *ngIf="selectedProduct?.discount"
+              class="absolute top-4 left-4 bg-red-500 text-white text-xs font-black px-2.5 py-1 rounded-full shadow z-20"
+            >
+              -{{ selectedProduct?.discount }}% OFF
+            </span>
+
+            <!-- Main Product Image -->
+            <img
+              [src]="mainImage || selectedProduct?.images?.[0]"
+              [alt]="selectedProduct?.productName"
+              class="max-h-[380px] max-w-full object-contain transition-opacity duration-200"
+            />
+
+            <!-- Flipkart Magnifier Lens Overlay -->
+            <div
+              *ngIf="isZoomActive"
+              class="absolute pointer-events-none border-2 border-amber-400/90 bg-amber-400/20 backdrop-brightness-110 shadow-lg rounded-xl transition-all duration-75"
+              [style.left.px]="lensLeft"
+              [style.top.px]="lensTop"
+              [style.width.px]="lensWidth"
+              [style.height.px]="lensHeight"
+            ></div>
+
+            <!-- Flipkart Bottom Hover Hint -->
+            <div
+              *ngIf="!isZoomActive"
+              class="absolute bottom-3 left-1/2 -translate-x-1/2 bg-slate-900/85 backdrop-blur-md text-gray-200 text-[11px] font-bold px-3 py-1.5 rounded-full border border-slate-700/80 pointer-events-none flex items-center gap-1.5 shadow-lg"
+            >
+              <i class="fa-solid fa-magnifying-glass-plus text-amber-400"></i>
+              <span>Hover to Zoom • Click for Fullscreen</span>
+            </div>
+          </div>
+
+          <!-- Flipkart Zoom Preview Popout Window (Side Popout on Desktop) -->
+          <div
+            *ngIf="isZoomActive"
+            class="hidden lg:block absolute left-[103%] top-0 w-[540px] h-[480px] z-50 bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border-2 border-amber-400/60 overflow-hidden pointer-events-none animate-fadeIn"
           >
-            -{{ selectedProduct?.discount }}% OFF
-          </span>
+            <!-- Zoomed Detail Background -->
+            <div
+              class="w-full h-full"
+              [style.background-image]="'url(' + mainImage + ')'"
+              [style.background-position]="zoomBgPosition"
+              [style.background-size]="zoomBgSize"
+              [style.background-repeat]="'no-repeat'"
+            ></div>
 
-          <img
-            [src]="mainImage || selectedProduct?.images?.[0]"
-            [alt]="selectedProduct?.productName"
-            class="max-h-[380px] max-w-full object-contain transition-transform duration-500 group-hover:scale-105"
-          />
+            <!-- Subtle Zoom Label Badge -->
+            <div class="absolute bottom-3 right-3 bg-slate-950/80 text-amber-400 text-[10px] font-black px-2.5 py-1 rounded-full border border-slate-800">
+              <i class="fa-solid fa-magnifying-glass mr-1"></i>2.6x ULTRA ZOOM
+            </div>
+          </div>
         </div>
       </div>
 
@@ -391,5 +442,86 @@
       </div>
     </div>
   </section>
+
+  <!-- ================= FLIPKART FULLSCREEN ZOOM LIGHTBOX MODAL ================= -->
+  <div
+    *ngIf="isLightboxOpen"
+    class="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col items-center justify-between p-4 sm:p-6 animate-fadeIn"
+  >
+    <!-- Top Bar: Title & Controls -->
+    <div class="w-full max-w-6xl flex items-center justify-between text-white pb-3 border-b border-gray-800">
+      <div class="flex items-center gap-3">
+        <span class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+          <i class="fa-solid fa-magnifying-glass-plus"></i> Ultra View
+        </span>
+        <span class="text-xs text-gray-400 hidden sm:inline truncate max-w-md">• {{ selectedProduct?.productName }}</span>
+      </div>
+
+      <!-- Zoom In / Out / Reset & Close Buttons -->
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          (click)="zoomIn()"
+          [disabled]="lightboxZoomLevel >= 3"
+          class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white disabled:opacity-40 transition"
+          title="Zoom In"
+        >
+          <i class="fa-solid fa-magnifying-glass-plus text-sm"></i>
+        </button>
+
+        <span class="text-xs font-mono font-bold text-amber-400 px-2">{{ lightboxZoomLevel }}x</span>
+
+        <button
+          type="button"
+          (click)="zoomOut()"
+          [disabled]="lightboxZoomLevel <= 1"
+          class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white disabled:opacity-40 transition"
+          title="Zoom Out"
+        >
+          <i class="fa-solid fa-magnifying-glass-minus text-sm"></i>
+        </button>
+
+        <button
+          type="button"
+          (click)="resetZoom()"
+          class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-gray-300 transition"
+        >
+          Reset
+        </button>
+
+        <button
+          type="button"
+          (click)="closeLightbox()"
+          class="ml-3 p-2 rounded-xl bg-slate-800 hover:bg-rose-900 text-gray-300 hover:text-white transition text-lg"
+          title="Close Lightbox"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Center: Scalable Magnified Image with Scroll/Pan -->
+    <div class="flex-1 w-full max-w-6xl flex items-center justify-center overflow-auto p-4 my-auto">
+      <img
+        [src]="mainImage"
+        [alt]="selectedProduct?.productName"
+        class="max-h-[75vh] max-w-full object-contain transition-transform duration-200 select-none cursor-grab active:cursor-grabbing"
+        [style.transform]="'scale(' + lightboxZoomLevel + ')'"
+      />
+    </div>
+
+    <!-- Bottom: Thumbnails Carousel -->
+    <div class="w-full max-w-2xl flex items-center justify-center gap-3 pt-3 overflow-x-auto no-scrollbar">
+      <button
+        *ngFor="let thumb of thumbImages"
+        type="button"
+        (click)="setActiveImage(thumb)"
+        class="w-14 h-14 rounded-xl p-1 bg-slate-800 border transition cursor-pointer flex-shrink-0"
+        [ngClass]="mainImage === thumb ? 'border-amber-400 ring-2 ring-amber-400/50' : 'border-slate-700 hover:border-gray-500'"
+      >
+        <img [src]="thumb" alt="Thumb" class="w-full h-full object-contain" />
+      </button>
+    </div>
+  </div>
 
 </div>

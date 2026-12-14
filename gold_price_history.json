@@ -1,0 +1,312 @@
+[
+  {
+    "date": "2026-10-22",
+    "goldSpotUsd": 3510,
+    "usdInr": 92.5,
+    "board24kPerGram": 12327,
+    "board22kPerGram": 11300,
+    "board22kSovereign": 90400,
+    "retail22kSovereign": 93112,
+    "dailyChange": -150
+  },
+  {
+    "date": "2026-10-23",
+    "goldSpotUsd": 3515,
+    "usdInr": 92.55,
+    "board24kPerGram": 12352,
+    "board22kPerGram": 11323,
+    "board22kSovereign": 90584,
+    "retail22kSovereign": 93302,
+    "dailyChange": 120
+  },
+  {
+    "date": "2026-10-24",
+    "goldSpotUsd": 3522,
+    "usdInr": 92.6,
+    "board24kPerGram": 12383,
+    "board22kPerGram": 11351,
+    "board22kSovereign": 90808,
+    "retail22kSovereign": 93532,
+    "dailyChange": 210
+  },
+  {
+    "date": "2026-10-25",
+    "goldSpotUsd": 3518,
+    "usdInr": 92.58,
+    "board24kPerGram": 12366,
+    "board22kPerGram": 11336,
+    "board22kSovereign": 90688,
+    "retail22kSovereign": 93409,
+    "dailyChange": -90
+  },
+  {
+    "date": "2026-10-26",
+    "goldSpotUsd": 3525,
+    "usdInr": 92.65,
+    "board24kPerGram": 12400,
+    "board22kPerGram": 11367,
+    "board22kSovereign": 90936,
+    "retail22kSovereign": 93664,
+    "dailyChange": 180
+  },
+  {
+    "date": "2026-10-27",
+    "goldSpotUsd": 3530,
+    "usdInr": 92.7,
+    "board24kPerGram": 12424,
+    "board22kPerGram": 11389,
+    "board22kSovereign": 91112,
+    "retail22kSovereign": 93845,
+    "dailyChange": 240
+  },
+  {
+    "date": "2026-10-28",
+    "goldSpotUsd": 3528,
+    "usdInr": 92.68,
+    "board24kPerGram": 12415,
+    "board22kPerGram": 11380,
+    "board22kSovereign": 91040,
+    "retail22kSovereign": 93771,
+    "dailyChange": -50
+  },
+  {
+    "date": "2026-10-29",
+    "goldSpotUsd": 3535,
+    "usdInr": 92.75,
+    "board24kPerGram": 12449,
+    "board22kPerGram": 11412,
+    "board22kSovereign": 91296,
+    "retail22kSovereign": 94035,
+    "dailyChange": 220
+  },
+  {
+    "date": "2026-10-30",
+    "goldSpotUsd": 3540,
+    "usdInr": 92.8,
+    "board24kPerGram": 12473,
+    "board22kPerGram": 11434,
+    "board22kSovereign": 91472,
+    "retail22kSovereign": 94216,
+    "dailyChange": 190
+  },
+  {
+    "date": "2026-10-31",
+    "goldSpotUsd": 3538,
+    "usdInr": 92.78,
+    "board24kPerGram": 12463,
+    "board22kPerGram": 11424,
+    "board22kSovereign": 91392,
+    "retail22kSovereign": 94134,
+    "dailyChange": -70
+  },
+  {
+    "date": "2026-11-01",
+    "goldSpotUsd": 3545,
+    "usdInr": 92.85,
+    "board24kPerGram": 12497,
+    "board22kPerGram": 11456,
+    "board22kSovereign": 91648,
+    "retail22kSovereign": 94397,
+    "dailyChange": 230
+  },
+  {
+    "date": "2026-11-02",
+    "goldSpotUsd": 3542,
+    "usdInr": 92.82,
+    "board24kPerGram": 12483,
+    "board22kPerGram": 11443,
+    "board22kSovereign": 91544,
+    "retail22kSovereign": 94290,
+    "dailyChange": -80
+  },
+  {
+    "date": "2026-11-03",
+    "goldSpotUsd": 3550,
+    "usdInr": 92.9,
+    "board24kPerGram": 12522,
+    "board22kPerGram": 11479,
+    "board22kSovereign": 91832,
+    "retail22kSovereign": 94587,
+    "dailyChange": 280
+  },
+  {
+    "date": "2026-11-04",
+    "goldSpotUsd": 3555,
+    "usdInr": 92.95,
+    "board24kPerGram": 12546,
+    "board22kPerGram": 11501,
+    "board22kSovereign": 92008,
+    "retail22kSovereign": 94768,
+    "dailyChange": 160
+  },
+  {
+    "date": "2026-11-05",
+    "goldSpotUsd": 3552,
+    "usdInr": 92.92,
+    "board24kPerGram": 12532,
+    "board22kPerGram": 11488,
+    "board22kSovereign": 91904,
+    "retail22kSovereign": 94661,
+    "dailyChange": -110
+  },
+  {
+    "date": "2026-11-06",
+    "goldSpotUsd": 3558,
+    "usdInr": 93,
+    "board24kPerGram": 12563,
+    "board22kPerGram": 11516,
+    "board22kSovereign": 92128,
+    "retail22kSovereign": 94892,
+    "dailyChange": 240
+  },
+  {
+    "date": "2026-11-07",
+    "goldSpotUsd": 3562,
+    "usdInr": 93.05,
+    "board24kPerGram": 12584,
+    "board22kPerGram": 11535,
+    "board22kSovereign": 92280,
+    "retail22kSovereign": 95048,
+    "dailyChange": 150
+  },
+  {
+    "date": "2026-11-08",
+    "goldSpotUsd": 3560,
+    "usdInr": 93.02,
+    "board24kPerGram": 12573,
+    "board22kPerGram": 11525,
+    "board22kSovereign": 92200,
+    "retail22kSovereign": 94966,
+    "dailyChange": -80
+  },
+  {
+    "date": "2026-11-09",
+    "goldSpotUsd": 3568,
+    "usdInr": 93.1,
+    "board24kPerGram": 12612,
+    "board22kPerGram": 11561,
+    "board22kSovereign": 92488,
+    "retail22kSovereign": 95263,
+    "dailyChange": 310
+  },
+  {
+    "date": "2026-11-10",
+    "goldSpotUsd": 3572,
+    "usdInr": 93.15,
+    "board24kPerGram": 12633,
+    "board22kPerGram": 11580,
+    "board22kSovereign": 92640,
+    "retail22kSovereign": 95419,
+    "dailyChange": 170
+  },
+  {
+    "date": "2026-11-11",
+    "goldSpotUsd": 3565,
+    "usdInr": 93.08,
+    "board24kPerGram": 12599,
+    "board22kPerGram": 11549,
+    "board22kSovereign": 92392,
+    "retail22kSovereign": 95164,
+    "dailyChange": -280
+  },
+  {
+    "date": "2026-11-12",
+    "goldSpotUsd": 3570,
+    "usdInr": 93.12,
+    "board24kPerGram": 12622,
+    "board22kPerGram": 11570,
+    "board22kSovereign": 92560,
+    "retail22kSovereign": 95337,
+    "dailyChange": 190
+  },
+  {
+    "date": "2026-11-13",
+    "goldSpotUsd": 3575,
+    "usdInr": 93.18,
+    "board24kPerGram": 12648,
+    "board22kPerGram": 11594,
+    "board22kSovereign": 92752,
+    "retail22kSovereign": 95535,
+    "dailyChange": 220
+  },
+  {
+    "date": "2026-11-14",
+    "goldSpotUsd": 3570,
+    "usdInr": 93.15,
+    "board24kPerGram": 12626,
+    "board22kPerGram": 11574,
+    "board22kSovereign": 92592,
+    "retail22kSovereign": 95370,
+    "dailyChange": -180
+  },
+  {
+    "date": "2026-11-15",
+    "goldSpotUsd": 3565,
+    "usdInr": 93.1,
+    "board24kPerGram": 12602,
+    "board22kPerGram": 11552,
+    "board22kSovereign": 92416,
+    "retail22kSovereign": 95188,
+    "dailyChange": -210
+  },
+  {
+    "date": "2026-11-16",
+    "goldSpotUsd": 3558,
+    "usdInr": 93.05,
+    "board24kPerGram": 12570,
+    "board22kPerGram": 11523,
+    "board22kSovereign": 92184,
+    "retail22kSovereign": 94950,
+    "dailyChange": -260
+  },
+  {
+    "date": "2026-11-17",
+    "goldSpotUsd": 3550,
+    "usdInr": 93,
+    "board24kPerGram": 12535,
+    "board22kPerGram": 11490,
+    "board22kSovereign": 91920,
+    "retail22kSovereign": 94678,
+    "dailyChange": -310
+  },
+  {
+    "date": "2026-11-18",
+    "goldSpotUsd": 3555,
+    "usdInr": 93.08,
+    "board24kPerGram": 12564,
+    "board22kPerGram": 11517,
+    "board22kSovereign": 92136,
+    "retail22kSovereign": 94900,
+    "dailyChange": 200
+  },
+  {
+    "date": "2026-11-19",
+    "goldSpotUsd": 3556,
+    "usdInr": 93,
+    "board24kPerGram": 12556,
+    "board22kPerGram": 11510,
+    "board22kSovereign": 92080,
+    "retail22kSovereign": 94842,
+    "dailyChange": -470
+  },
+  {
+    "date": "2026-11-20",
+    "goldSpotUsd": 3556,
+    "usdInr": 93,
+    "board24kPerGram": 12556,
+    "board22kPerGram": 11510,
+    "board22kSovereign": 92080,
+    "retail22kSovereign": 94842,
+    "dailyChange": 0
+  },
+  {
+    "date": "2026-11-21",
+    "goldSpotUsd": 3556,
+    "usdInr": 93.37,
+    "board24kPerGram": 12606,
+    "board22kPerGram": 11556,
+    "board22kSovereign": 92448,
+    "retail22kSovereign": 95221,
+    "dailyChange": 368
+  }
+]

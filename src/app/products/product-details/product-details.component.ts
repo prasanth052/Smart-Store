@@ -26,6 +26,19 @@ export class ProductDetailsComponent implements OnInit {
   defaultMainImage: string = '';
   thumbImages: string[] = [];
 
+  // Flipkart-Style Zoom & Magnifier Lens State
+  isZoomActive: boolean = false;
+  zoomBgPosition: string = '50% 50%';
+  zoomBgSize: string = '260%'; // 2.6x zoom level
+  lensLeft: number = 0;
+  lensTop: number = 0;
+  lensWidth: number = 140;
+  lensHeight: number = 140;
+
+  // Fullscreen Lightbox Zoom Modal
+  isLightboxOpen: boolean = false;
+  lightboxZoomLevel: number = 1;
+
   private productSubscription!: Subscription;
   private cartItemsSubject = new BehaviorSubject<number>(0);
   cartItems$ = this.cartItemsSubject.asObservable();
@@ -282,5 +295,76 @@ export class ProductDetailsComponent implements OnInit {
       }]));
     }
     this.router.navigate(['/orders/checkout']);
+  }
+
+  // ================= FLIPKART-STYLE ZOOM & MAGNIFIER CONTROLS =================
+  onMouseMove(event: MouseEvent, container: HTMLElement): void {
+    if (!this.mainImage || !container) return;
+
+    const rect = container.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+
+    const halfW = this.lensWidth / 2;
+    const halfH = this.lensHeight / 2;
+
+    let posX = x - halfW;
+    let posY = y - halfH;
+
+    // Constrain lens inside the main image box
+    posX = Math.max(0, Math.min(posX, rect.width - this.lensWidth));
+    posY = Math.max(0, Math.min(posY, rect.height - this.lensHeight));
+
+    this.lensLeft = posX;
+    this.lensTop = posY;
+
+    // Calculate background percentage (0% to 100%)
+    const xPercent = (x / rect.width) * 100;
+    const yPercent = (y / rect.height) * 100;
+
+    this.zoomBgPosition = `${Math.max(0, Math.min(100, xPercent))}% ${Math.max(0, Math.min(100, yPercent))}%`;
+  }
+
+  onMouseEnter(): void {
+    if (this.mainImage) {
+      this.isZoomActive = true;
+    }
+  }
+
+  onMouseLeave(): void {
+    this.isZoomActive = false;
+  }
+
+  setActiveImage(img: string): void {
+    if (img) {
+      this.mainImage = img;
+    }
+  }
+
+  // Fullscreen Lightbox Zoom Controls
+  openLightbox(): void {
+    this.isLightboxOpen = true;
+    this.lightboxZoomLevel = 1;
+  }
+
+  closeLightbox(): void {
+    this.isLightboxOpen = false;
+    this.lightboxZoomLevel = 1;
+  }
+
+  zoomIn(): void {
+    if (this.lightboxZoomLevel < 3) {
+      this.lightboxZoomLevel = +(this.lightboxZoomLevel + 0.5).toFixed(1);
+    }
+  }
+
+  zoomOut(): void {
+    if (this.lightboxZoomLevel > 1) {
+      this.lightboxZoomLevel = +(this.lightboxZoomLevel - 0.5).toFixed(1);
+    }
+  }
+
+  resetZoom(): void {
+    this.lightboxZoomLevel = 1;
   }
 }

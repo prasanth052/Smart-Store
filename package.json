@@ -8,7 +8,12 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:Prasanth": "node dist/prasanth/server/server.mjs",
-    "build:css": "postcss src/styles.css -o dist/output.css"
+    "build:css": "postcss src/styles.css -o dist/output.css",
+    "gold": "node update_gold_rate.js",
+    "report": "node generate_report.js all",
+    "report:daily": "node generate_report.js daily",
+    "report:weekly": "node generate_report.js weekly",
+    "report:monthly": "node generate_report.js monthly"
   },
   "private": true,
   "dependencies": {

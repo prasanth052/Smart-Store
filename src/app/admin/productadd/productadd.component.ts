@@ -24,6 +24,8 @@ export class ProductaddComponent implements OnInit {
   selectedFileName: string = '';
   selectedFileSize: string = '';
   isUploadingLocalFile: boolean = false;
+  uploadedImages: string[] = [];
+  selectedFilesCount: number = 0;
 
   // Image previews
   previewImageUrl: string = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80';
@@ -129,43 +131,72 @@ export class ProductaddComponent implements OnInit {
     this.imageSourceMode = mode;
   }
 
-  // Handle local device image file upload and convert to Base64 (for MongoDB/Offline storage)
+  // Handle local device image file upload and convert to Base64 (supporting multiple images for Flipkart gallery)
   onFileSelected(event: any): void {
-    const file: File = event.target.files?.[0];
-    if (!file) return;
+    const files: FileList = event.target.files;
+    if (!files || files.length === 0) return;
 
-    if (!file.type.startsWith('image/')) {
-      alert('Please select a valid image file (PNG, JPG, JPEG, WEBP).');
-      return;
+    const validFiles: File[] = [];
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      if (f.type.startsWith('image/')) {
+        if (f.size <= 5 * 1024 * 1024) {
+          validFiles.push(f);
+        } else {
+          alert(`File "${f.name}" exceeds 5MB and was skipped.`);
+        }
+      }
     }
 
-    // Limit to 5MB to respect MongoDB BSON document capacity
-    if (file.size > 5 * 1024 * 1024) {
-      alert('File size exceeds 5MB! Please select an image under 5MB.');
-      return;
-    }
+    if (validFiles.length === 0) return;
 
-    this.selectedFileName = file.name;
-    this.selectedFileSize = (file.size / 1024).toFixed(1) + ' KB';
+    this.selectedFilesCount = validFiles.length;
+    this.selectedFileName = validFiles.length === 1 ? validFiles[0].name : `${validFiles.length} photos selected`;
     this.isUploadingLocalFile = true;
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      const base64Data = reader.result as string;
-      this.productForm.patchValue({ imageUrl: base64Data });
-      this.previewImageUrl = base64Data;
-      this.isUploadingLocalFile = false;
-    };
-    reader.onerror = () => {
-      alert('Failed to read the local image file. Please try another image.');
-      this.isUploadingLocalFile = false;
-    };
-    reader.readAsDataURL(file);
+    let loadedCount = 0;
+    validFiles.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64Data = reader.result as string;
+        this.uploadedImages.push(base64Data);
+        loadedCount++;
+
+        if (this.uploadedImages.length === 1 || !this.productForm.get('imageUrl')?.value) {
+          this.productForm.patchValue({ imageUrl: base64Data });
+          this.previewImageUrl = base64Data;
+        }
+
+        if (loadedCount === validFiles.length) {
+          this.isUploadingLocalFile = false;
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  setPrimaryImage(img: string): void {
+    this.previewImageUrl = img;
+    this.productForm.patchValue({ imageUrl: img });
+  }
+
+  removeUploadedImage(index: number, event?: MouseEvent): void {
+    if (event) event.stopPropagation();
+    this.uploadedImages.splice(index, 1);
+    if (this.uploadedImages.length > 0) {
+      this.previewImageUrl = this.uploadedImages[0];
+      this.productForm.patchValue({ imageUrl: this.uploadedImages[0] });
+      this.selectedFileName = `${this.uploadedImages.length} photos selected`;
+    } else {
+      this.clearSelectedImage();
+    }
   }
 
   clearSelectedImage(fileInput?: HTMLInputElement): void {
     this.selectedFileName = '';
     this.selectedFileSize = '';
+    this.uploadedImages = [];
+    this.selectedFilesCount = 0;
     if (fileInput) fileInput.value = '';
     this.productForm.patchValue({ imageUrl: '' });
     this.previewImageUrl = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80';
@@ -210,7 +241,7 @@ export class ProductaddComponent implements OnInit {
       margin: this.calculatedMargin,
       stock: Number(val.stock),
       stockStatus: Number(val.stock) > 10 ? 'In Stock' : (Number(val.stock) > 0 ? 'Low Stock' : 'Out of Stock'),
-      images: [val.imageUrl.trim()],
+      images: this.uploadedImages.length > 0 ? [...this.uploadedImages] : [val.imageUrl.trim()],
       FullDesc: val.fullDescription,
       rating: 4.8,
       numReviews: 12,

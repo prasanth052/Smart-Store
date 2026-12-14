@@ -183,11 +183,12 @@
                 </div>
               </div>
 
-              <!-- Option A: Upload Local Image from Device -->
+              <!-- Option A: Upload Local Image from Device (Supports Multiple Images) -->
               <div *ngIf="imageSourceMode === 'upload'" class="space-y-2">
                 <input
                   type="file"
                   #fileInput
+                  multiple
                   accept="image/png, image/jpeg, image/jpg, image/webp"
                   (change)="onFileSelected($event)"
                   class="hidden"
@@ -195,53 +196,57 @@
 
                 <!-- Empty state (Click to browse) -->
                 <div
-                  *ngIf="!selectedFileName"
+                  *ngIf="uploadedImages.length === 0"
                   (click)="fileInput.click()"
                   class="border-2 border-dashed border-slate-700 hover:border-amber-400 bg-slate-950/60 hover:bg-slate-950 rounded-xl p-3 text-center cursor-pointer transition group"
                 >
                   <div class="w-8 h-8 mx-auto mb-1 rounded-lg bg-slate-800 group-hover:bg-amber-400/20 text-slate-400 group-hover:text-amber-400 flex items-center justify-center transition">
-                    <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
+                    <i class="fa-solid fa-images text-sm"></i>
                   </div>
                   <p class="text-xs font-bold text-slate-200 group-hover:text-white m-0">
-                    Click to choose photo from your computer
+                    Click to choose 1 or more photos from your computer
                   </p>
                   <span class="text-[10px] text-slate-400 block mt-0.5">
-                    PNG, JPG, WEBP (Saved directly in MongoDB)
+                    Select multiple angles (Front, Side, Back) • Saved in MongoDB
                   </span>
                 </div>
 
-                <!-- Selected file badge -->
-                <div
-                  *ngIf="selectedFileName"
-                  class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2"
-                >
-                  <div class="flex items-center gap-2.5 overflow-hidden">
-                    <img [src]="previewImageUrl" alt="Thumbnail" class="w-9 h-9 rounded-lg object-cover border border-slate-700 flex-shrink-0" />
-                    <div class="overflow-hidden">
-                      <p class="text-xs font-bold text-white truncate m-0">{{ selectedFileName }}</p>
-                      <span class="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
-                        <i class="fa-solid fa-check"></i> {{ selectedFileSize }} • Ready for MongoDB
-                      </span>
-                    </div>
-                  </div>
-
-                  <div class="flex items-center gap-1 flex-shrink-0">
+                <!-- Multiple Selected files strip -->
+                <div *ngIf="uploadedImages.length > 0" class="space-y-2">
+                  <div class="flex items-center justify-between text-[11px] text-slate-400">
+                    <span class="text-emerald-400 font-bold flex items-center gap-1">
+                      <i class="fa-solid fa-check"></i> {{ uploadedImages.length }} Photos Loaded
+                    </span>
                     <button
                       type="button"
                       (click)="fileInput.click()"
-                      class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold transition"
-                      title="Change file"
+                      class="text-amber-400 hover:underline font-bold"
                     >
-                      Change
+                      + Add More Photos
                     </button>
-                    <button
-                      type="button"
-                      (click)="clearSelectedImage(fileInput)"
-                      class="p-1 rounded bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition"
-                      title="Remove"
+                  </div>
+
+                  <div class="flex flex-wrap gap-2">
+                    <div
+                      *ngFor="let img of uploadedImages; let idx = index"
+                      (click)="setPrimaryImage(img)"
+                      class="relative w-14 h-14 rounded-xl border p-0.5 bg-slate-900 cursor-pointer transition-all group overflow-hidden"
+                      [ngClass]="previewImageUrl === img ? 'border-amber-400 ring-2 ring-amber-400/50' : 'border-slate-700 hover:border-slate-500'"
+                      title="Click to set as main cover photo"
                     >
-                      <i class="fa-solid fa-xmark text-xs"></i>
-                    </button>
+                      <img [src]="img" alt="Uploaded" class="w-full h-full object-cover rounded-lg" />
+                      <span *ngIf="previewImageUrl === img" class="absolute top-0.5 left-0.5 bg-amber-400 text-slate-950 text-[8px] font-black px-1 rounded shadow">
+                        COVER
+                      </span>
+                      <button
+                        type="button"
+                        (click)="removeUploadedImage(idx, $event)"
+                        class="absolute top-0.5 right-0.5 w-4 h-4 bg-red-600 hover:bg-red-700 text-white rounded-full flex items-center justify-center text-[8px] opacity-0 group-hover:opacity-100 transition shadow"
+                        title="Remove photo"
+                      >
+                        ✕
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
