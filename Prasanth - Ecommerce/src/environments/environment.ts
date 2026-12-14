@@ -5,5 +5,5 @@
 // deployed API (the Render service in render.yaml), including the /api suffix.
 export const environment = {
   production: true,
-  apiUrl: 'https://smart-store-api.onrender.com/api'
+  apiUrl: 'https://smart-store-api-oz8b.onrender.com/api'
 };
