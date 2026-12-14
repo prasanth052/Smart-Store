@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
 import { ProductService } from '../../core/product.service';
 import { AdminserviceService } from '../service/adminservice.service';
+import { PRODUCT_CATEGORIES } from '../../core/product-categories';
 
 @Component({
   selector: 'app-productadd',
@@ -30,19 +31,15 @@ export class ProductaddComponent implements OnInit {
   // Image previews
   previewImageUrl: string = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80';
 
-  categories = [
-    'Mobiles',
-    'Electronics',
-    'Audio',
-    'Fashion',
-    'Home & Kitchen'
-  ];
+  // The API rejects anything outside its schema enum, so this form offers
+  // exactly those values. See core/product-categories.ts.
+  categories = PRODUCT_CATEGORIES;
 
   samplePresets = [
     {
       title: 'Flagship Smartphone',
       brand: 'Samsung',
-      category: 'Mobiles',
+      category: 'mobile',
       image: 'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=800&q=80',
       mrp: 129999,
       discount: 10,
@@ -50,19 +47,21 @@ export class ProductaddComponent implements OnInit {
       stock: 45
     },
     {
-      title: 'Studio Wireless Headphones',
-      brand: 'Bose',
-      category: 'Audio',
-      image: 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=80',
-      mrp: 34990,
-      discount: 15,
-      cost: 22000,
-      stock: 30
+      // Was a headphones preset under an "Audio" category the API has never
+      // accepted; swapped for one the schema allows.
+      title: 'Running Shoes',
+      brand: 'Nike',
+      category: 'shoes',
+      image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80',
+      mrp: 8999,
+      discount: 20,
+      cost: 5200,
+      stock: 60
     },
     {
       title: 'Ultra Gaming Laptop',
       brand: 'ASUS ROG',
-      category: 'Electronics',
+      category: 'laptop',
       image: 'https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?auto=format&fit=crop&w=800&q=80',
       mrp: 154990,
       discount: 12,
@@ -90,7 +89,7 @@ export class ProductaddComponent implements OnInit {
     this.productForm = this.fb.group({
       productName: ['', [Validators.required, Validators.minLength(3)]],
       brand: ['', Validators.required],
-      category: ['Mobiles', Validators.required],
+      category: ['mobile', Validators.required],
       sku: [`SKU-${Math.floor(1000 + Math.random() * 9000)}`, Validators.required],
       mrp: [24999, [Validators.required, Validators.min(1)]],
       discount: [15, [Validators.required, Validators.min(0), Validators.max(90)]],

@@ -1,4 +1,5 @@
 import { Component, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { PRODUCT_CATEGORIES } from '../../core/product-categories';
 import { Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
 import { MatTableDataSource } from '@angular/material/table';
@@ -20,7 +21,9 @@ export class ProductManageComponent implements OnInit {
   selectedCategory: string = 'all';
   selectedStockStatus: string = 'all';
 
-  categories: string[] = ['all', 'Mobiles', 'Electronics', 'Audio', 'Fashion', 'Home & Kitchen'];
+  // Mirrors the API's category enum; see core/product-categories.ts. The
+  // template adds the "all" option used by the filter.
+  categories = PRODUCT_CATEGORIES;
 
   // Editing state modal
   editingProduct: any | null = null;

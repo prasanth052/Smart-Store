@@ -68,11 +68,7 @@
         class="bg-slate-950 border border-slate-800 text-xs text-white px-3 py-2.5 rounded-xl focus:outline-none focus:border-amber-400 cursor-pointer"
       >
         <option value="all">All Categories</option>
-        <option value="Mobiles">Mobiles</option>
-        <option value="Electronics">Electronics</option>
-        <option value="Audio">Audio</option>
-        <option value="Fashion">Fashion</option>
-        <option value="Home & Kitchen">Home & Kitchen</option>
+        <option *ngFor="let cat of categories" [value]="cat.value">{{ cat.label }}</option>
       </select>
 
       <!-- Stock Status Filter -->
@@ -285,11 +281,7 @@
               [(ngModel)]="editingProduct.category"
               class="w-full bg-slate-950 border border-slate-700 text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 cursor-pointer"
             >
-              <option value="Mobiles">Mobiles</option>
-              <option value="Electronics">Electronics</option>
-              <option value="Audio">Audio</option>
-              <option value="Fashion">Fashion</option>
-              <option value="Home & Kitchen">Home & Kitchen</option>
+              <option *ngFor="let cat of categories" [value]="cat.value">{{ cat.label }}</option>
             </select>
           </div>
         </div>
