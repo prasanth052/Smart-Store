@@ -1,0 +1,727 @@
+<div class="bg-gray-50/60 dark:bg-slate-950 min-h-screen text-slate-800 dark:text-gray-100 font-sans pb-16 transition-colors">
+
+  <!-- ================= DEDICATED WISHLIST HERO HEADER (When viewing favorites) ================= -->
+  <section *ngIf="activeFilterState?.wishlistOnly" class="max-w-[1600px] 2xl:max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-2">
+    <div class="bg-gradient-to-r from-rose-950 via-slate-900 to-slate-900 rounded-3xl p-6 sm:p-8 border border-rose-500/30 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-rose-600 to-pink-500 text-white flex items-center justify-center text-2xl shadow-lg flex-shrink-0 animate-scaleIn">
+          <i class="fa-solid fa-heart"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">
+              Personal Wishlist
+            </span>
+            <span class="text-xs text-gray-400">• {{ displayedProducts.length }} Saved Products</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-black text-white m-0 tracking-tight">
+            My Favorites & Saved Collection
+          </h1>
+          <p class="text-xs text-gray-300 m-0 mt-1">
+            Real-time prices, instant stock alerts, and 1-click cart addition for your saved flagships.
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        (click)="removeWishlistFilter()"
+        class="bg-white hover:bg-gray-100 text-slate-950 font-black text-xs px-5 py-3 rounded-xl shadow-lg transition active:scale-95 flex items-center gap-2 whitespace-nowrap self-stretch sm:self-auto justify-center"
+      >
+        <i class="fa-solid fa-arrow-left text-[11px] text-amber-500"></i>
+        <span>Explore All Products</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= 1. 2026 HERO BANNER CAROUSEL (Home Only) ================= -->
+  <section *ngIf="!activeFilterState?.wishlistOnly" class="max-w-[1600px] 2xl:max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2">
+    <div class="relative overflow-hidden rounded-3xl shadow-xl min-h-[300px] sm:min-h-[380px] lg:min-h-[400px] flex items-center">
+
+      <!-- Slides -->
+      <div
+        *ngFor="let slide of carouselSlides; let idx = index"
+        class="absolute inset-0 transition-opacity duration-700 ease-in-out flex items-center p-6 sm:p-12 bg-gradient-to-r"
+        [ngClass]="[slide.bgGradient, idx === currentSlide ? 'opacity-100 z-10 pointer-events-auto' : 'opacity-0 z-0 pointer-events-none']"
+      >
+        <!-- Slide Content -->
+        <div class="max-w-lg z-20 space-y-2.5 sm:space-y-3.5">
+          <span class="inline-block bg-white/20 backdrop-blur-md text-white text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full border border-white/20">
+            {{ slide.badge }}
+          </span>
+
+          <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black text-white leading-tight tracking-tight">
+            {{ slide.title }}
+          </h1>
+
+          <p class="text-xs sm:text-sm text-gray-200 font-medium line-clamp-2">
+            {{ slide.subtitle }}
+          </p>
+
+          <p class="text-sm sm:text-base font-extrabold" [ngClass]="slide.accentColor">
+            {{ slide.highlight }}
+          </p>
+
+          <div class="pt-2 flex items-center gap-3">
+            <button
+              type="button"
+              (click)="filterByCategory(slide.category)"
+              class="bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-black text-xs sm:text-sm px-6 py-3 rounded-full shadow-lg transition active:scale-95 flex items-center gap-2"
+            >
+              <span>Explore Deals</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+            <span class="text-xs text-gray-300 hidden sm:inline font-semibold">
+              ⚡ Free Express Delivery Included
+            </span>
+          </div>
+        </div>
+
+        <!-- Slide Image on Right -->
+        <div class="absolute right-0 top-0 bottom-0 w-1/2 hidden md:block overflow-hidden pointer-events-none">
+          <div class="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-black/30 z-10"></div>
+          <img
+            [src]="slide.image"
+            alt="{{ slide.title }}"
+            class="h-full w-full object-cover object-center transform scale-105 hover:scale-110 transition duration-1000"
+          />
+        </div>
+      </div>
+
+      <!-- Left / Right Controls -->
+      <button
+        type="button"
+        (click)="prevSlide()"
+        aria-label="Previous slide"
+        class="absolute left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-black/40 hover:bg-black/70 text-white backdrop-blur flex items-center justify-center transition active:scale-90"
+      >
+        <i class="fa-solid fa-chevron-left text-sm"></i>
+      </button>
+
+      <button
+        type="button"
+        (click)="nextSlide()"
+        aria-label="Next slide"
+        class="absolute right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-black/40 hover:bg-black/70 text-white backdrop-blur flex items-center justify-center transition active:scale-90"
+      >
+        <i class="fa-solid fa-chevron-right text-sm"></i>
+      </button>
+
+      <!-- Dot Indicators -->
+      <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
+        <button
+          *ngFor="let s of carouselSlides; let i = index"
+          type="button"
+          (click)="setSlide(i)"
+          [attr.aria-label]="'Go to slide ' + (i + 1)"
+          class="h-2 rounded-full transition-all"
+          [ngClass]="i === currentSlide ? 'w-8 bg-amber-400' : 'w-2 bg-white/50 hover:bg-white'"
+        ></button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 2. LIGHTNING DEALS COUNTDOWN RIBBON (Home Only) ================= -->
+  <section *ngIf="!activeFilterState?.wishlistOnly" class="max-w-[1600px] 2xl:max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-2">
+    <div class="bg-gradient-to-r from-rose-600 via-amber-600 to-orange-500 rounded-2xl p-3 sm:p-4 text-white shadow-lg flex flex-col md:flex-row items-center justify-between gap-3">
+
+      <!-- Left: Title + live flame -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center text-xl shadow-inner animate-pulse">
+          ⚡
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm sm:text-base font-black tracking-tight uppercase m-0">
+              Lightning Deals of the Day
+            </h2>
+            <span class="bg-white text-rose-600 text-[10px] font-black uppercase px-2 py-0.5 rounded-full shadow-sm">
+              Live
+            </span>
+          </div>
+          <p class="text-xs text-rose-100 m-0">
+            Grab up to 75% discount before stocks run out!
+          </p>
+        </div>
+      </div>
+
+      <!-- Center: Countdown Clock -->
+      <div class="flex items-center gap-2 bg-black/30 backdrop-blur-md px-4 py-2 rounded-xl border border-white/20">
+        <span class="text-xs font-semibold text-rose-200 uppercase tracking-wider">Ends In:</span>
+        <div class="flex items-center gap-1 font-mono font-black text-sm sm:text-base">
+          <span class="bg-white/20 px-2 py-0.5 rounded">{{ dealHours }}</span>
+          <span>:</span>
+          <span class="bg-white/20 px-2 py-0.5 rounded">{{ dealMinutes }}</span>
+          <span>:</span>
+          <span class="bg-white/20 px-2 py-0.5 rounded">{{ dealSeconds }}</span>
+        </div>
+      </div>
+
+      <!-- Right: Claimed progress -->
+      <div class="flex items-center gap-3 w-full md:w-auto justify-end">
+        <div class="text-right hidden sm:block">
+          <span class="text-xs font-bold text-amber-200">82% Claimed</span>
+          <div class="w-28 h-2 bg-black/30 rounded-full overflow-hidden mt-1">
+            <div class="w-[82%] h-full bg-amber-300 rounded-full animate-pulse"></div>
+          </div>
+        </div>
+        <button
+          type="button"
+          (click)="filterByCategory('')"
+          class="bg-white text-slate-950 font-black text-xs px-4 py-2 rounded-xl shadow hover:bg-gray-100 transition active:scale-95 whitespace-nowrap"
+        >
+          View All Deals
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 3. VALUE ASSURANCE STRIP (Home Only) ================= -->
+  <section *ngIf="!activeFilterState?.wishlistOnly" class="max-w-[1600px] 2xl:max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-3">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-4 shadow-sm border border-gray-100 dark:border-slate-800 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-slate-800 text-amber-500 flex items-center justify-center text-lg flex-shrink-0">
+          <i class="fa-solid fa-truck-fast"></i>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold text-gray-900 dark:text-white m-0">Free 1-Day Delivery</h4>
+          <p class="text-[11px] text-gray-400 m-0">On orders above ₹499</p>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-4 shadow-sm border border-gray-100 dark:border-slate-800 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-slate-800 text-emerald-500 flex items-center justify-center text-lg flex-shrink-0">
+          <i class="fa-solid fa-rotate-left"></i>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold text-gray-900 dark:text-white m-0">7-Day Free Returns</h4>
+          <p class="text-[11px] text-gray-400 m-0">Instant doorstep pickup</p>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-4 shadow-sm border border-gray-100 dark:border-slate-800 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sky-50 dark:bg-slate-800 text-sky-500 flex items-center justify-center text-lg flex-shrink-0">
+          <i class="fa-solid fa-credit-card"></i>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold text-gray-900 dark:text-white m-0">Instant Bank Offers</h4>
+          <p class="text-[11px] text-gray-400 m-0">10% off with HDFC & ICICI</p>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-4 shadow-sm border border-gray-100 dark:border-slate-800 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-purple-50 dark:bg-slate-800 text-purple-500 flex items-center justify-center text-lg flex-shrink-0">
+          <i class="fa-solid fa-shield-check"></i>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold text-gray-900 dark:text-white m-0">100% Genuine Guaranteed</h4>
+          <p class="text-[11px] text-gray-400 m-0">Direct brand warranty</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. PRODUCT CATALOG TOOLBAR ================= -->
+  <main class="max-w-[1600px] 2xl:max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 pt-3">
+
+    <!-- Active filter bar + sort + view switcher -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-4 shadow-sm border border-gray-100 dark:border-slate-800 mb-6 flex flex-col md:flex-row items-center justify-between gap-3">
+
+      <!-- Left: Result count & active chips -->
+      <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+        <span class="text-xs font-black text-gray-900 dark:text-white mr-2">
+          {{ displayedProducts.length }} Products
+        </span>
+
+        <!-- Active Dismissible Filter Tags -->
+        <div *ngIf="activeFilterState?.activeCount > 0" class="flex flex-wrap items-center gap-1.5">
+          <span *ngIf="activeFilterState.category" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-900 text-white text-[11px] font-bold shadow-sm">
+            <span>Category: {{ activeFilterState.category }}</span>
+            <button type="button" (click)="removeCategoryFilter()" class="hover:text-amber-400 font-black text-xs">×</button>
+          </span>
+
+          <span *ngIf="activeFilterState.search" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-900 text-white text-[11px] font-bold shadow-sm">
+            <span>"{{ activeFilterState.search }}"</span>
+            <button type="button" (click)="removeSearchFilter()" class="hover:text-amber-400 font-black text-xs">×</button>
+          </span>
+
+          <span *ngIf="activeFilterState.wishlistOnly" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold shadow-sm">
+            <span>❤️ Wishlist Only</span>
+            <button type="button" (click)="removeWishlistFilter()" class="hover:text-gray-200 font-black text-xs">×</button>
+          </span>
+
+          <button type="button" (click)="resetAllFilters()" class="text-[11px] font-black text-amber-500 hover:underline">
+            Clear All
+          </button>
+        </div>
+
+        <!-- Quick Filter Chips -->
+        <button
+          type="button"
+          (click)="toggleQuickFilter('assured')"
+          [ngClass]="filterAssured ? 'bg-amber-400 text-slate-950 font-bold border-amber-400' : 'bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-gray-300 border-transparent hover:bg-gray-200'"
+          class="px-3 py-1 rounded-full text-xs border font-medium transition active:scale-95 flex items-center gap-1"
+        >
+          <span>⚡ Plus Assured</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="toggleQuickFilter('rating')"
+          [ngClass]="filterHighRating ? 'bg-amber-400 text-slate-950 font-bold border-amber-400' : 'bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-gray-300 border-transparent hover:bg-gray-200'"
+          class="px-3 py-1 rounded-full text-xs border font-medium transition active:scale-95 flex items-center gap-1"
+        >
+          <span>⭐ 4.5★ & Above</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="toggleQuickFilter('discount')"
+          [ngClass]="filterBigDiscount ? 'bg-amber-400 text-slate-950 font-bold border-amber-400' : 'bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-gray-300 border-transparent hover:bg-gray-200'"
+          class="px-3 py-1 rounded-full text-xs border font-medium transition active:scale-95 flex items-center gap-1"
+        >
+          <span>🔥 25%+ Off</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="toggleQuickFilter('stock')"
+          [ngClass]="filterInStock ? 'bg-amber-400 text-slate-950 font-bold border-amber-400' : 'bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-gray-300 border-transparent hover:bg-gray-200'"
+          class="px-3 py-1 rounded-full text-xs border font-medium transition active:scale-95 flex items-center gap-1"
+        >
+          <span>In Stock</span>
+        </button>
+      </div>
+
+      <!-- Right: Sort Dropdown & Layout Mode -->
+      <div class="flex items-center gap-3 w-full md:w-auto justify-end">
+        <div class="flex items-center gap-2">
+          <label class="text-xs text-gray-400 font-semibold whitespace-nowrap">Sort by:</label>
+          <select
+            (change)="onSortChange($event)"
+            class="bg-gray-50 dark:bg-slate-800 text-xs font-bold text-gray-800 dark:text-gray-200 px-3 py-1.5 rounded-xl border border-gray-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer"
+          >
+            <option value="featured">Featured Deals</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="rating">Customer Rating</option>
+            <option value="discount">Biggest Discount</option>
+          </select>
+        </div>
+
+        <!-- Grid vs List View -->
+        <div class="hidden sm:flex items-center bg-gray-100 dark:bg-slate-800 p-1 rounded-xl">
+          <button
+            type="button"
+            (click)="viewMode = 'grid'"
+            [ngClass]="viewMode === 'grid' ? 'bg-white dark:bg-slate-700 text-amber-500 shadow-sm' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200'"
+            class="p-1.5 rounded-lg text-xs transition"
+            title="Grid View"
+          >
+            <i class="fa-solid fa-table-cells-large"></i>
+          </button>
+          <button
+            type="button"
+            (click)="viewMode = 'list'"
+            [ngClass]="viewMode === 'list' ? 'bg-white dark:bg-slate-700 text-amber-500 shadow-sm' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200'"
+            class="p-1.5 rounded-lg text-xs transition"
+            title="List View"
+          >
+            <i class="fa-solid fa-list"></i>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ================= 6. PRODUCT GRID (2026 AMAZON / FLIPKART MODEL) ================= -->
+    <ng-container *ngIf="!isLoading; else skeletonLoader">
+
+      <!-- Empty Result State -->
+      <div
+        *ngIf="displayedProducts.length === 0"
+        class="max-w-md mx-auto my-16 text-center bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-card border border-gray-100 dark:border-slate-800"
+      >
+        <div class="text-5xl mb-4">{{ activeFilterState?.wishlistOnly ? '❤️' : '🔍' }}</div>
+        <h3 class="text-lg font-bold text-gray-900 dark:text-white">
+          {{ activeFilterState?.wishlistOnly ? 'No Favorite Products Yet' : 'No matching products found' }}
+        </h3>
+        <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+          {{ activeFilterState?.wishlistOnly ? 'Explore our catalog and click the heart icon on any card to save it here.' : 'Try clearing some filters or searching with a different term.' }}
+        </p>
+        <button
+          type="button"
+          (click)="resetAllFilters()"
+          class="mt-5 bg-amber-400 hover:bg-amber-500 text-slate-950 font-black px-6 py-2.5 rounded-xl text-xs shadow-md transition active:scale-95"
+        >
+          Show All Catalog Products
+        </button>
+      </div>
+
+      <!-- GRID VIEW -->
+      <div
+        *ngIf="viewMode === 'grid' && displayedProducts.length > 0"
+        class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4 sm:gap-5"
+      >
+        <div
+          *ngFor="let product of displayedProducts"
+          class="group bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-gray-200/70 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col h-full relative"
+        >
+          <!-- IMAGE CONTAINER -->
+          <div class="relative overflow-hidden aspect-[4/3] bg-gray-50 dark:bg-slate-800/50 p-3 flex items-center justify-center">
+
+            <!-- Product Image -->
+            <img
+              [src]="product.images?.[0] || placeholderImg"
+              (error)="$any($event.target).src = placeholderImg"
+              [alt]="product.productName"
+              loading="lazy"
+              (click)="goToProduct(product)"
+              class="max-h-full max-w-full object-contain cursor-pointer transition-transform duration-500 group-hover:scale-105"
+            />
+
+            <!-- Top Badges -->
+            <div class="absolute top-2.5 left-2.5 flex flex-col gap-1 items-start z-10">
+              <span
+                *ngIf="product.discount"
+                class="bg-red-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow"
+              >
+                -{{ product.discount }}% OFF
+              </span>
+              <span
+                *ngIf="product.isBestSeller"
+                class="bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm"
+              >
+                BEST SELLER
+              </span>
+            </div>
+
+            <!-- Out of Stock Overlay -->
+            <div
+              *ngIf="product.stock === 0"
+              class="absolute inset-0 bg-white/70 dark:bg-slate-900/80 backdrop-blur-[2px] flex items-center justify-center z-10"
+            >
+              <span class="bg-slate-950 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg">
+                Out of Stock
+              </span>
+            </div>
+
+            <!-- Wishlist Heart Button -->
+            <button
+              type="button"
+              (click)="toggleWishlist(product)"
+              [attr.aria-label]="isInWishlist(product) ? 'Remove from wishlist' : 'Add to wishlist'"
+              class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 dark:bg-slate-800/95 shadow-md flex items-center justify-center transition hover:scale-110 z-10 text-gray-400 hover:text-rose-500"
+            >
+              <i
+                class="fa-solid fa-heart text-sm transition-colors"
+                [ngClass]="isInWishlist(product) ? 'text-rose-500 scale-110' : 'text-gray-300 dark:text-gray-600'"
+              ></i>
+            </button>
+
+            <!-- Quick View Overlay Button -->
+            <button
+              type="button"
+              (click)="openQuickView(product)"
+              class="absolute bottom-2.5 left-1/2 -translate-x-1/2 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 bg-slate-900/90 text-white text-[11px] font-bold px-3.5 py-1.5 rounded-full shadow-lg backdrop-blur transition-all duration-200 z-10 whitespace-nowrap"
+            >
+              <i class="fa-solid fa-eye text-[10px] mr-1"></i> Quick View
+            </button>
+          </div>
+
+          <!-- CARD CONTENT -->
+          <div class="p-3.5 sm:p-4 flex flex-col flex-1 gap-1">
+
+            <!-- Brand & Assured Badge -->
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold tracking-wider uppercase text-amber-600 dark:text-amber-400">
+                {{ product.brand }}
+              </span>
+              <span
+                *ngIf="product.isAssured"
+                class="inline-flex items-center gap-0.5 text-[10px] font-black text-slate-800 dark:text-amber-400 bg-amber-50 dark:bg-slate-800 px-1.5 py-0.2 rounded"
+              >
+                <span>⚡ Plus</span>
+              </span>
+            </div>
+
+            <!-- Product Title -->
+            <h3
+              (click)="goToProduct(product)"
+              class="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 line-clamp-2 cursor-pointer hover:text-amber-500 dark:hover:text-amber-400 transition leading-snug m-0 min-h-[2.5rem]"
+            >
+              {{ product.productName }}
+            </h3>
+
+            <!-- Rating & Reviews -->
+            <div class="flex items-center gap-1.5 pt-1 text-xs">
+              <span class="inline-flex items-center gap-1 bg-emerald-600 text-white text-[11px] font-black px-1.5 py-0.2 rounded">
+                {{ product.rating }} <i class="fa-solid fa-star text-[8px]"></i>
+              </span>
+              <span class="text-gray-400 text-[11px]">
+                ({{ product.numReviews | number }})
+              </span>
+            </div>
+
+            <!-- Pricing Stack -->
+            <div class="mt-auto pt-2">
+              <div class="flex items-baseline gap-2 flex-wrap">
+                <span class="text-base sm:text-lg font-black text-gray-900 dark:text-white">
+                  ₹{{ product.finalPrice | number : "1.0-0" }}
+                </span>
+                <span *ngIf="product.discount" class="text-xs text-gray-400 line-through">
+                  ₹{{ product.basePrice | number : "1.0-0" }}
+                </span>
+                <span *ngIf="product.discount" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                  Save ₹{{ (product.basePrice - product.finalPrice) | number : "1.0-0" }}
+                </span>
+              </div>
+
+              <!-- Fast Delivery Promise -->
+              <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1 mb-2 flex items-center gap-1">
+                <span class="font-bold text-gray-900 dark:text-gray-200">FREE Delivery</span>
+                <span>Tomorrow 11 AM</span>
+              </p>
+
+              <!-- IN-CARD CART CTA (Dynamic In-Card Quantity Controller 2026) -->
+              <div class="w-full">
+
+                <!-- 1. Not in cart: Add to Cart button -->
+                <button
+                  *ngIf="getCartQuantity(product) === 0"
+                  type="button"
+                  (click)="addToCart(product)"
+                  [disabled]="product.stock === 0 || loadingProductId === product._id"
+                  class="w-full bg-amber-400 hover:bg-amber-500 active:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm py-2 rounded-xl shadow-sm hover:shadow transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <i class="fa-solid fa-cart-shopping text-xs"></i>
+                  <span>{{ product.stock === 0 ? 'Out of Stock' : 'Add to Cart' }}</span>
+                </button>
+
+                <!-- 2. Already in cart: Quantity Controller [ -  qty  + ] -->
+                <div
+                  *ngIf="getCartQuantity(product) > 0"
+                  class="flex items-center justify-between bg-slate-900 text-white rounded-xl p-1 shadow"
+                >
+                  <button
+                    type="button"
+                    (click)="decrementCart(product)"
+                    class="w-8 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center font-bold text-sm text-amber-400 active:scale-95 transition"
+                  >
+                    –
+                  </button>
+                  <span class="font-black text-xs sm:text-sm px-2 text-white">
+                    {{ getCartQuantity(product) }} in cart
+                  </span>
+                  <button
+                    type="button"
+                    (click)="incrementCart(product)"
+                    class="w-8 h-7 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 flex items-center justify-center font-bold text-sm active:scale-95 transition"
+                  >
+                    +
+                  </button>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- LIST VIEW -->
+      <div *ngIf="viewMode === 'list' && displayedProducts.length > 0" class="space-y-4">
+        <div
+          *ngFor="let product of displayedProducts"
+          class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-gray-200/70 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col sm:flex-row gap-4 items-center"
+        >
+          <div class="w-36 h-36 bg-gray-50 dark:bg-slate-800 rounded-xl p-2 flex items-center justify-center flex-shrink-0 cursor-pointer" (click)="goToProduct(product)">
+            <img [src]="product.images?.[0] || placeholderImg" [alt]="product.productName" class="max-h-full max-w-full object-contain" />
+          </div>
+
+          <div class="flex-1 space-y-1">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600">{{ product.brand }}</span>
+            <h3 (click)="goToProduct(product)" class="text-base font-bold text-gray-900 dark:text-white cursor-pointer hover:text-amber-500 transition m-0">
+              {{ product.productName }}
+            </h3>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="bg-emerald-600 text-white font-bold px-1.5 py-0.2 rounded text-[11px]">{{ product.rating }} ★</span>
+              <span class="text-gray-400">({{ product.numReviews | number }} reviews)</span>
+            </div>
+            <p class="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mt-1">
+              {{ product.FullDesc }}
+            </p>
+          </div>
+
+          <div class="sm:text-right flex-shrink-0 space-y-2 w-full sm:w-48">
+            <div class="flex sm:flex-col items-baseline sm:items-end gap-2">
+              <span class="text-xl font-black text-gray-900 dark:text-white">₹{{ product.finalPrice | number : "1.0-0" }}</span>
+              <span *ngIf="product.discount" class="text-xs text-gray-400 line-through">₹{{ product.basePrice | number : "1.0-0" }}</span>
+            </div>
+            <button
+              type="button"
+              (click)="addToCart(product)"
+              [disabled]="product.stock === 0"
+              class="w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs py-2 rounded-xl transition"
+            >
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </ng-container>
+
+    <!-- Skeleton Loading -->
+    <ng-template #skeletonLoader>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4 sm:gap-5">
+        <div
+          *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]"
+          class="bg-white dark:bg-slate-900 rounded-2xl p-4 animate-pulse border border-gray-100 dark:border-slate-800"
+        >
+          <div class="aspect-[4/3] bg-gray-200 dark:bg-slate-800 rounded-xl mb-3"></div>
+          <div class="h-3 bg-gray-200 dark:bg-slate-800 rounded w-1/3 mb-2"></div>
+          <div class="h-4 bg-gray-200 dark:bg-slate-800 rounded w-3/4 mb-2"></div>
+          <div class="h-4 bg-gray-200 dark:bg-slate-800 rounded w-1/2 mb-3"></div>
+          <div class="h-8 bg-gray-200 dark:bg-slate-800 rounded-xl"></div>
+        </div>
+      </div>
+    </ng-template>
+
+  </main>
+
+  <!-- ================= 7. QUICK VIEW MODAL ================= -->
+  <div
+    *ngIf="quickViewProduct"
+    class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn"
+  >
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-gray-100 dark:border-slate-800 relative max-h-[90vh] overflow-y-auto no-scrollbar">
+
+      <button
+        (click)="closeQuickView()"
+        class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-2 text-lg z-20"
+      >
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
+        <div class="aspect-square bg-gray-50 dark:bg-slate-800 rounded-2xl p-4 flex items-center justify-center">
+          <img
+            [src]="quickViewProduct.images?.[0] || placeholderImg"
+            [alt]="quickViewProduct.productName"
+            class="max-h-full max-w-full object-contain"
+          />
+        </div>
+
+        <div class="space-y-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-500">
+            {{ quickViewProduct.brand }}
+          </span>
+
+          <h3 class="text-lg font-bold text-gray-900 dark:text-white leading-snug">
+            {{ quickViewProduct.productName }}
+          </h3>
+
+          <div class="flex items-center gap-2">
+            <span class="bg-emerald-600 text-white font-bold text-xs px-2 py-0.5 rounded">
+              {{ quickViewProduct.rating }} ★
+            </span>
+            <span class="text-xs text-gray-400">
+              {{ quickViewProduct.numReviews | number }} ratings
+            </span>
+          </div>
+
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl font-black text-gray-900 dark:text-white">
+              ₹{{ quickViewProduct.finalPrice | number : "1.0-0" }}
+            </span>
+            <span *ngIf="quickViewProduct.discount" class="text-sm text-gray-400 line-through">
+              ₹{{ quickViewProduct.basePrice | number : "1.0-0" }}
+            </span>
+            <span *ngIf="quickViewProduct.discount" class="text-xs font-bold text-emerald-500">
+              {{ quickViewProduct.discount }}% OFF
+            </span>
+          </div>
+
+          <p class="text-xs text-gray-600 dark:text-gray-300 line-clamp-3">
+            {{ quickViewProduct.FullDesc }}
+          </p>
+
+          <div class="pt-2 flex gap-3">
+            <button
+              type="button"
+              (click)="addToCart(quickViewProduct); closeQuickView()"
+              class="flex-1 bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold py-2.5 rounded-xl text-xs transition shadow-md"
+            >
+              Add to Cart
+            </button>
+            <button
+              type="button"
+              (click)="goToProduct(quickViewProduct); closeQuickView()"
+              class="flex-1 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs transition border border-slate-700"
+            >
+              View Full Details
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= 8. RESPONSIVE MOBILE BOTTOM DOCK (Amazon / Flipkart 2026 App) ================= -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-gray-200 dark:border-slate-800 py-2 px-6 flex items-center justify-between shadow-2xl">
+    <button
+      type="button"
+      (click)="filterByCategory('')"
+      class="flex flex-col items-center gap-0.5 text-amber-500"
+    >
+      <i class="fa-solid fa-house text-base"></i>
+      <span class="text-[10px] font-bold">Home</span>
+    </button>
+
+    <button
+      type="button"
+      (click)="filterByCategory('Mobiles')"
+      class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-amber-500"
+    >
+      <i class="fa-solid fa-mobile-screen text-base"></i>
+      <span class="text-[10px] font-medium">Mobiles</span>
+    </button>
+
+    <button
+      type="button"
+      (click)="filterByCategory('Super Deals')"
+      class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-amber-500"
+    >
+      <i class="fa-solid fa-bolt text-base text-rose-500"></i>
+      <span class="text-[10px] font-medium">Deals</span>
+    </button>
+
+    <a
+      routerLink="/orders"
+      class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-amber-500 text-decoration-none"
+    >
+      <i class="fa-solid fa-box text-base"></i>
+      <span class="text-[10px] font-medium">Orders</span>
+    </a>
+
+    <a
+      routerLink="/newcart"
+      class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-amber-500 text-decoration-none relative"
+    >
+      <i class="fa-solid fa-cart-shopping text-base"></i>
+      <span
+        *ngIf="cartItems.length > 0"
+        class="absolute -top-1 -right-2 bg-red-500 text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center"
+      >
+        {{ cartItems.length }}
+      </span>
+      <span class="text-[10px] font-medium">Cart</span>
+    </a>
+  </div>
+
+</div>

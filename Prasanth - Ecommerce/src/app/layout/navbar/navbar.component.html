@@ -1,0 +1,667 @@
+<!-- ================= CUSTOMER 2026 NAVBAR ================= -->
+<header class="w-full select-none font-sans" *ngIf="admin == true">
+
+  <!-- 1. TOP ANNOUNCEMENT & UTILITY BAR (Amazon/Flipkart 2026) -->
+  <div class="bg-gray-900 text-gray-300 text-xs px-4 py-1.5 hidden md:flex items-center justify-between border-b border-gray-800">
+    <div class="flex items-center gap-4">
+      <span class="inline-flex items-center gap-1.5 text-amber-400 font-semibold">
+        <span class="animate-pulse">⚡</span> SmartStore Plus: Free 2-Hour & Same-Day Delivery
+      </span>
+      <span class="text-gray-600">|</span>
+      <span class="hover:text-white transition cursor-pointer flex items-center gap-1">
+        <i class="fa-solid fa-shield-halved text-emerald-400"></i> 100% Genuine Certified
+      </span>
+      <span class="text-gray-600">|</span>
+      <span class="hover:text-white transition cursor-pointer flex items-center gap-1">
+        <i class="fa-solid fa-rotate-left text-sky-400"></i> 7-Day Easy Returns
+      </span>
+    </div>
+
+    <div class="flex items-center gap-4 text-[11px]">
+      <a routerLink="/admin" class="hover:text-amber-400 transition flex items-center gap-1">
+        <i class="fa-solid fa-store"></i> Sell on SmartStore
+      </a>
+      <span class="text-gray-600">|</span>
+      <span class="hover:text-white transition cursor-pointer flex items-center gap-1">
+        <i class="fa-solid fa-headset"></i> 24x7 Customer Care
+      </span>
+      <span class="text-gray-600">|</span>
+      <span class="hover:text-white transition cursor-pointer font-medium">
+        🇮🇳 India (EN / ₹)
+      </span>
+    </div>
+  </div>
+
+  <!-- 2. MAIN HEADER (Amazon / Flipkart 2026 Sleek Dark/Light Elevation) -->
+  <div class="bg-slate-900 text-white px-3 sm:px-6 py-2.5 transition-colors shadow-md sticky top-0 z-40">
+    <div class="max-w-[1600px] 2xl:max-w-[1720px] mx-auto flex items-center justify-between gap-2 sm:gap-4">
+
+      <!-- Left: Mobile menu toggle + Logo -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+        <!-- Mobile menu toggle button (hidden on desktop to avoid duplicate menu icon) -->
+        <button
+          type="button"
+          (click)="toggleSidenav()"
+          aria-label="Toggle Navigation Menu"
+          class="md:hidden p-2 rounded-lg hover:bg-slate-800 text-gray-200 hover:text-white transition active:scale-95"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+        </button>
+
+        <!-- Brand Logo -->
+        <a routerLink="/" class="flex items-center gap-1.5 group cursor-pointer text-decoration-none">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 via-primary-500 to-indigo-600 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+            <i class="fa-solid fa-bag-shopping text-white text-lg"></i>
+          </div>
+          <div class="flex flex-col leading-none">
+            <div class="flex items-center gap-1">
+              <span class="text-xl sm:text-2xl font-black tracking-tight text-white font-sans">
+                Smart<span class="text-amber-400">Store</span>
+              </span>
+              <span class="bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[10px] font-extrabold px-1.5 py-0.5 rounded shadow-sm">
+                PLUS
+              </span>
+            </div>
+            <span class="text-[9px] text-gray-400 tracking-wider uppercase font-semibold hidden sm:inline">
+              Explore • Save • Enjoy
+            </span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Delivery Location Pill (Amazon 2026 style) -->
+      <div
+        (click)="openLocationModal()"
+        class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl hover:bg-slate-800/80 cursor-pointer border border-transparent hover:border-slate-700 transition flex-shrink-0"
+        title="Change delivery location"
+      >
+        <div class="text-amber-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+          </svg>
+        </div>
+        <div class="flex flex-col text-xs leading-tight">
+          <span class="text-gray-400 text-[11px]">Deliver to <strong class="text-gray-200">Prasanth</strong></span>
+          <span class="font-bold text-white flex items-center gap-1">
+            {{ currentCity }} {{ currentPincode }}
+            <i class="fa-solid fa-chevron-down text-[9px] text-gray-400"></i>
+          </span>
+        </div>
+      </div>
+
+      <!-- Omnisearch Bar (Center) -->
+      <div class="flex-1 max-w-2xl relative mx-1 sm:mx-2">
+        <div
+          class="flex items-center bg-white dark:bg-slate-800 rounded-full shadow-inner ring-2 transition-all duration-200"
+          [ngClass]="isSearchFocused ? 'ring-amber-400 ring-offset-2 ring-offset-slate-900 shadow-lg' : 'ring-transparent hover:ring-slate-700'"
+        >
+          <!-- Category selector prefix -->
+          <div class="hidden md:flex items-center pl-3.5 pr-2.5 py-2 border-r border-gray-200 dark:border-slate-700 bg-gray-100 dark:bg-slate-800 rounded-l-full">
+            <select
+              [(ngModel)]="selectedSearchCategory"
+              (change)="selectCategory(selectedSearchCategory === 'All' ? '' : selectedSearchCategory)"
+              class="bg-transparent text-xs font-black text-gray-800 dark:text-gray-100 focus:outline-none cursor-pointer border-0 pr-1 appearance-none"
+            >
+              <option *ngFor="let cat of searchCategories" [value]="cat" class="text-gray-900 bg-white dark:bg-slate-800 font-bold">
+                {{ cat }}
+              </option>
+            </select>
+            <i class="fa-solid fa-chevron-down text-[9px] text-gray-500 pointer-events-none"></i>
+          </div>
+
+          <!-- Search Input -->
+          <div class="flex-1 relative flex items-center">
+            <input
+              type="text"
+              [(ngModel)]="searchValue"
+              (input)="onSearch($event)"
+              (focus)="isSearchFocused = true"
+              (keyup.enter)="Searchbtn()"
+              placeholder="Search for 50,000+ products, brands and deals..."
+              class="w-full py-2 sm:py-2.5 pl-4 pr-10 text-xs sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 bg-transparent focus:outline-none rounded-full"
+            />
+            <!-- Clear button -->
+            <button
+              *ngIf="searchValue"
+              type="button"
+              (click)="clearSearch()"
+              class="absolute right-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-sm p-1"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <!-- Voice / Visual Search Icons -->
+          <div class="hidden sm:flex items-center gap-2 px-2 text-gray-400">
+            <button
+              type="button"
+              title="Search with Voice"
+              (click)="quickSearch('iPhone 16 Pro')"
+              class="p-1.5 hover:text-amber-500 rounded-full hover:bg-gray-100 dark:hover:bg-slate-700 transition"
+            >
+              <i class="fa-solid fa-microphone text-xs"></i>
+            </button>
+            <button
+              type="button"
+              title="Search with Image"
+              (click)="quickSearch('Sony Headphones')"
+              class="p-1.5 hover:text-amber-500 rounded-full hover:bg-gray-100 dark:hover:bg-slate-700 transition"
+            >
+              <i class="fa-solid fa-camera text-xs"></i>
+            </button>
+          </div>
+
+          <!-- Search Submit Button -->
+          <button
+            type="button"
+            (click)="Searchbtn()"
+            aria-label="Submit search"
+            class="bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-bold px-4 sm:px-6 py-2 sm:py-2.5 rounded-full flex items-center justify-center transition-all duration-200 active:scale-95 shadow-md"
+          >
+            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+          </button>
+        </div>
+
+        <!-- Live Search Suggestions Dropdown -->
+        <div
+          *ngIf="isSearchFocused"
+          class="absolute left-0 right-0 top-full mt-2 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-gray-100 dark:border-slate-700 p-4 z-50 animate-fadeIn"
+        >
+          <div class="flex items-center justify-between pb-2 mb-2 border-b border-gray-100 dark:border-slate-700">
+            <span class="text-xs font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-fire text-amber-500"></i> Trending Searches
+            </span>
+            <button
+              type="button"
+              (click)="isSearchFocused = false"
+              class="text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+            >
+              Close
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button
+              *ngFor="let kw of trendingKeywords"
+              type="button"
+              (click)="quickSearch(kw)"
+              class="px-3 py-1.5 rounded-full bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-gray-200 hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-slate-600 text-xs font-medium transition flex items-center gap-1.5"
+            >
+              <i class="fa-solid fa-arrow-trend-up text-[10px] text-amber-500"></i>
+              {{ kw }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Actions (Theme, User, Orders, Wishlist, Cart) -->
+      <div class="flex items-center gap-1 sm:gap-3 flex-shrink-0">
+
+        <!-- Theme Toggle -->
+        <button
+          type="button"
+          (click)="toggleTheme()"
+          [title]="isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+          class="p-2 rounded-xl hover:bg-slate-800 text-gray-300 hover:text-amber-400 transition"
+        >
+          <i *ngIf="!isDarkMode" class="fa-solid fa-moon text-base"></i>
+          <i *ngIf="isDarkMode" class="fa-solid fa-sun text-base text-amber-400"></i>
+        </button>
+
+        <!-- User Account Dropdown -->
+        <div class="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-xl hover:bg-slate-800/80 cursor-pointer border border-transparent hover:border-slate-700 transition" [matMenuTriggerFor]="userDropdown">
+          <div class="w-8 h-8 rounded-full bg-slate-700 text-amber-400 flex items-center justify-center font-bold text-xs shadow-inner">
+            <i class="fa-solid fa-user"></i>
+          </div>
+          <div class="flex flex-col text-xs leading-tight">
+            <span class="text-gray-400 text-[10px]">Hello, Prasanth</span>
+            <span class="font-bold text-white flex items-center gap-1">
+              Account
+              <i class="fa-solid fa-chevron-down text-[9px] text-gray-400"></i>
+            </span>
+          </div>
+        </div>
+
+        <mat-menu #userDropdown="matMenu" class="modern-user-menu">
+          <div class="px-4 py-2 border-b border-gray-100 dark:border-gray-800">
+            <p class="text-xs text-gray-400 m-0">Welcome back,</p>
+            <p class="text-sm font-bold text-gray-900 dark:text-white m-0">Prasanth Kuppusamy</p>
+            <span class="inline-block mt-1 bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full">
+              ⚡ SmartStore Plus Member
+            </span>
+          </div>
+          <button mat-menu-item routerLink="/orders">
+            <mat-icon>inventory_2</mat-icon>
+            <span>My Orders</span>
+          </button>
+          <button mat-menu-item routerLink="/address">
+            <mat-icon>place</mat-icon>
+            <span>Saved Addresses</span>
+          </button>
+          <button mat-menu-item (click)="openAccountModal()">
+            <mat-icon>account_circle</mat-icon>
+            <span>Account Details</span>
+          </button>
+          <button mat-menu-item routerLink="/admin">
+            <mat-icon>admin_panel_settings</mat-icon>
+            <span>Admin Console</span>
+          </button>
+          <mat-divider></mat-divider>
+          <button mat-menu-item routerLink="/auth">
+            <mat-icon>logout</mat-icon>
+            <span>Sign Out</span>
+          </button>
+        </mat-menu>
+
+        <!-- Orders link -->
+        <a
+          routerLink="/orders"
+          class="hidden md:flex flex-col text-xs leading-tight px-2.5 py-1.5 rounded-xl hover:bg-slate-800/80 cursor-pointer text-decoration-none text-white hover:text-amber-400 transition"
+        >
+          <span class="text-gray-400 text-[10px]">Returns</span>
+          <span class="font-bold text-white">& Orders</span>
+        </a>
+
+        <!-- Wishlist -->
+        <button
+          type="button"
+          (click)="toggleWishlistFilter()"
+          [title]="isWishlistActive ? 'Show All Products' : 'Show Wishlist Items'"
+          class="relative p-2 rounded-xl hover:bg-slate-800 text-gray-300 hover:text-rose-400 transition"
+          [ngClass]="isWishlistActive ? 'text-rose-400 bg-slate-800 ring-2 ring-rose-400/40' : ''"
+        >
+          <i class="fa-solid fa-heart text-lg"></i>
+          <span
+            *ngIf="wishlistCount > 0"
+            class="absolute top-0.5 right-0.5 bg-rose-500 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-md animate-scaleIn"
+          >
+            {{ wishlistCount }}
+          </span>
+        </button>
+
+        <!-- Cart Button (Amazon 2026 Style) -->
+        <a
+          routerLink="/newcart"
+          class="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 px-3.5 py-2 rounded-full font-bold shadow-md hover:shadow-lg transition-all active:scale-95 text-decoration-none"
+        >
+          <div class="relative">
+            <i class="fa-solid fa-cart-shopping text-base text-slate-950"></i>
+            <span
+              *ngIf="cartCount > 0"
+              class="absolute -top-2.5 -right-3 bg-red-600 text-white text-[10px] font-black px-1.5 py-0.2 rounded-full shadow-md animate-bounce"
+            >
+              {{ cartCount }}
+            </span>
+          </div>
+          <span class="text-xs sm:text-sm font-black hidden xs:inline tracking-tight">
+            Cart
+          </span>
+        </a>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 3. SECONDARY CATEGORIES & DEALS RIBBON (Flipkart 2026 style) -->
+  <nav
+    *ngIf="!secondnavbar"
+    class="bg-slate-800 text-white px-3 sm:px-6 py-1.5 shadow-sm border-t border-slate-700/60 overflow-x-auto no-scrollbar"
+  >
+    <div class="max-w-[1600px] 2xl:max-w-[1720px] mx-auto flex items-center justify-between gap-3 min-w-max">
+
+      <!-- Left: All Categories drawer button + category pills -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button
+          type="button"
+          (click)="toggleSidenav()"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-700/70 hover:bg-slate-700 text-xs font-bold text-gray-100 transition active:scale-95"
+        >
+          <i class="fa-solid fa-bars text-amber-400"></i>
+          <span>All Filters</span>
+        </button>
+
+        <button
+          *ngFor="let cat of navCategories"
+          type="button"
+          (click)="selectCategory(cat.name)"
+          [ngClass]="activeCategory.toLowerCase() === cat.name.toLowerCase() ? 'bg-amber-400 text-slate-950 font-black shadow-sm' : 'text-gray-300 hover:text-white hover:bg-slate-700/60 font-medium'"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition active:scale-95 whitespace-nowrap"
+        >
+          <span *ngIf="cat.icon">{{ cat.icon }}</span>
+          <span>{{ cat.name }}</span>
+          <span
+            *ngIf="cat.isHot"
+            class="bg-red-500 text-white text-[9px] font-black uppercase px-1.5 py-0.2 rounded-full animate-pulse"
+          >
+            HOT
+          </span>
+          <span
+            *ngIf="cat.isGold"
+            class="bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[9px] font-extrabold px-1 rounded"
+          >
+            VIP
+          </span>
+        </button>
+      </div>
+
+      <!-- Right: Daily Flash Deal Tagline -->
+      <div class="hidden xl:flex items-center gap-2 text-xs font-semibold text-amber-400">
+        <span class="animate-bounce">🏷️</span>
+        <span class="text-gray-300">Mega Savings Festival:</span>
+        <span class="text-amber-400 font-bold underline decoration-amber-400 cursor-pointer" (click)="selectCategory('Super Deals')">
+          Up to 70% Off Today
+        </span>
+      </div>
+
+    </div>
+  </nav>
+
+</header>
+
+<!-- ================= PINCODE & LOCATION MODAL ================= -->
+<div
+  *ngIf="showLocationModal"
+  class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn"
+>
+  <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-100 dark:border-slate-800">
+    <div class="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-slate-800">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center font-bold">
+          <i class="fa-solid fa-location-dot"></i>
+        </div>
+        <h3 class="text-base font-bold text-gray-900 dark:text-white m-0">Choose Delivery Location</h3>
+      </div>
+      <button
+        (click)="closeLocationModal()"
+        class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1"
+      >
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <p class="text-xs text-gray-500 dark:text-gray-400 mt-3">
+      Enter your Indian PIN code to see exact product availability, lightning-fast 2-hour delivery options, and local deals.
+    </p>
+
+    <div class="mt-4">
+      <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1.5">
+        Postal PIN Code
+      </label>
+      <div class="flex gap-2">
+        <input
+          type="text"
+          [(ngModel)]="tempPincode"
+          maxlength="6"
+          placeholder="e.g. 600028"
+          class="flex-1 px-4 py-2.5 rounded-xl border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-900 dark:text-white text-sm font-semibold tracking-wider focus:outline-none focus:ring-2 focus:ring-amber-400"
+        />
+        <button
+          type="button"
+          (click)="saveLocation()"
+          class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold px-6 py-2.5 rounded-xl text-sm transition active:scale-95 shadow-md"
+        >
+          Apply
+        </button>
+      </div>
+      <p *ngIf="pincodeError" class="text-xs text-red-500 mt-1.5 font-medium">
+        {{ pincodeError }}
+      </p>
+    </div>
+
+    <div class="mt-5 pt-4 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+      <a routerLink="/address" (click)="closeLocationModal()" class="text-amber-500 font-bold hover:underline flex items-center gap-1 text-decoration-none">
+        <i class="fa-solid fa-address-book"></i> Manage Saved Addresses
+      </a>
+      <button (click)="closeLocationModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+        Keep Current ({{ currentCity }})
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ACCOUNT DETAILS & PROFILE MODAL ================= -->
+<div
+  *ngIf="showAccountModal"
+  (click)="closeAccountModal()"
+  class="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
+>
+  <div
+    (click)="$event.stopPropagation()"
+    class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-gray-100 dark:border-slate-800 text-slate-900 dark:text-white relative max-h-[90vh] overflow-y-auto no-scrollbar"
+  >
+
+    <!-- Close Button -->
+    <button
+      (click)="closeAccountModal()"
+      class="absolute top-5 right-5 text-gray-400 hover:text-gray-600 dark:hover:text-white p-2 text-lg transition"
+    >
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+
+    <!-- Header / Identity -->
+    <div class="flex items-center gap-4 pb-5 border-b border-gray-100 dark:border-slate-800">
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-400 to-yellow-300 text-slate-950 flex items-center justify-center text-2xl font-black shadow-lg">
+        PK
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h2 class="text-xl font-black m-0 text-gray-900 dark:text-white">{{ userProfile.fullName }}</h2>
+          <span class="bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300 text-[10px] font-black uppercase px-2 py-0.5 rounded-full border border-amber-300/40">
+            VIP PLUS
+          </span>
+        </div>
+        <p class="text-xs text-gray-500 dark:text-gray-400 m-0 mt-0.5">{{ userProfile.email }}</p>
+        <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold block mt-0.5">
+          ✓ Verified SmartStore Member since {{ userProfile.memberSince }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Read-Only View vs Edit Mode -->
+    <div *ngIf="!isEditingProfile" class="space-y-5 pt-5">
+
+      <!-- 4 Quick Hub Tiles -->
+      <div class="grid grid-cols-2 gap-3">
+
+        <!-- Orders Tile -->
+        <a
+          routerLink="/orders"
+          (click)="closeAccountModal()"
+          class="p-4 rounded-2xl bg-gray-50 dark:bg-slate-800/60 border border-gray-200/70 dark:border-slate-700 hover:border-amber-400 transition cursor-pointer text-decoration-none block"
+        >
+          <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-500 flex items-center justify-center text-sm mb-2">
+            <i class="fa-solid fa-box-archive"></i>
+          </div>
+          <span class="text-xs font-bold text-gray-900 dark:text-white block">My Orders</span>
+          <span class="text-[11px] text-gray-400 block mt-0.5">{{ userProfile.ordersCount }} Orders (1 In-Transit)</span>
+        </a>
+
+        <!-- Addresses Tile -->
+        <a
+          routerLink="/address"
+          (click)="closeAccountModal()"
+          class="p-4 rounded-2xl bg-gray-50 dark:bg-slate-800/60 border border-gray-200/70 dark:border-slate-700 hover:border-amber-400 transition cursor-pointer text-decoration-none block"
+        >
+          <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-500 flex items-center justify-center text-sm mb-2">
+            <i class="fa-solid fa-location-dot"></i>
+          </div>
+          <span class="text-xs font-bold text-gray-900 dark:text-white block">Saved Addresses</span>
+          <span class="text-[11px] text-gray-400 block mt-0.5">{{ userProfile.savedAddressesCount }} Locations • Chennai</span>
+        </a>
+
+        <!-- Payment Tile -->
+        <div class="p-4 rounded-2xl bg-gray-50 dark:bg-slate-800/60 border border-gray-200/70 dark:border-slate-700">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-500 flex items-center justify-center text-sm mb-2">
+            <i class="fa-solid fa-credit-card"></i>
+          </div>
+          <span class="text-xs font-bold text-gray-900 dark:text-white block">Payment Methods</span>
+          <span class="text-[11px] text-gray-400 block mt-0.5">UPI Linked • 1 Card</span>
+        </div>
+
+        <!-- Security Tile -->
+        <div class="p-4 rounded-2xl bg-gray-50 dark:bg-slate-800/60 border border-gray-200/70 dark:border-slate-700">
+          <div class="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-500 flex items-center justify-center text-sm mb-2">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <span class="text-xs font-bold text-gray-900 dark:text-white block">Account Security</span>
+          <span class="text-[11px] text-emerald-500 font-bold block mt-0.5">✓ 2FA Protected</span>
+        </div>
+
+      </div>
+
+      <!-- Profile Details List -->
+      <div class="space-y-3 pt-2">
+        <div class="flex items-center justify-between text-xs p-3 rounded-xl bg-gray-50 dark:bg-slate-800/40 border border-gray-100 dark:border-slate-800">
+          <span class="text-gray-400 font-medium">Mobile Phone</span>
+          <strong class="text-gray-900 dark:text-white font-bold">{{ userProfile.phone }}</strong>
+        </div>
+
+        <div class="flex items-center justify-between text-xs p-3 rounded-xl bg-gray-50 dark:bg-slate-800/40 border border-gray-100 dark:border-slate-800">
+          <span class="text-gray-400 font-medium">Default Delivery City</span>
+          <strong class="text-gray-900 dark:text-white font-bold">{{ userProfile.defaultCity }} - {{ userProfile.defaultPincode }}</strong>
+        </div>
+
+        <div class="flex items-center justify-between text-xs p-3 rounded-xl bg-gray-50 dark:bg-slate-800/40 border border-gray-100 dark:border-slate-800">
+          <span class="text-gray-400 font-medium">Membership Tier</span>
+          <strong class="text-amber-500 font-bold">{{ userProfile.tier }}</strong>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="pt-4 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between">
+        <button
+          type="button"
+          (click)="startEditProfile()"
+          class="bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-800 dark:text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-1.5"
+        >
+          <i class="fa-solid fa-user-pen"></i>
+          <span>Edit Profile</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <a
+            routerLink="/auth"
+            (click)="closeAccountModal()"
+            class="bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-bold text-xs px-3.5 py-2.5 rounded-xl border border-rose-200 dark:border-rose-800 transition text-decoration-none flex items-center gap-1.5"
+          >
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <span>Sign Out</span>
+          </a>
+
+          <a
+            routerLink="/admin"
+            (click)="closeAccountModal()"
+            class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl shadow transition text-decoration-none flex items-center gap-1.5"
+          >
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Admin</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Edit Profile Form Mode -->
+    <div *ngIf="isEditingProfile" class="space-y-4 pt-5">
+      <h3 class="text-xs font-black uppercase text-amber-500 m-0">Edit Account Information</h3>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Full Name</label>
+        <input
+          type="text"
+          [(ngModel)]="tempProfile.fullName"
+          class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-700 text-xs text-gray-900 dark:text-white p-3 rounded-xl focus:outline-none focus:border-amber-400"
+        />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Email Address</label>
+        <input
+          type="email"
+          [(ngModel)]="tempProfile.email"
+          class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-700 text-xs text-gray-900 dark:text-white p-3 rounded-xl focus:outline-none focus:border-amber-400"
+        />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Mobile Phone</label>
+        <input
+          type="text"
+          [(ngModel)]="tempProfile.phone"
+          class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-700 text-xs text-gray-900 dark:text-white p-3 rounded-xl focus:outline-none focus:border-amber-400"
+        />
+      </div>
+
+      <div class="pt-4 border-t border-gray-100 dark:border-slate-800 flex justify-end gap-2">
+        <button
+          type="button"
+          (click)="isEditingProfile = false"
+          class="bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-white font-bold text-xs px-4 py-2.5 rounded-xl transition"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          (click)="saveProfile()"
+          class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs px-5 py-2.5 rounded-xl shadow transition"
+        >
+          Save Changes
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= ADMIN 2026 TOPBAR ================= -->
+<div class="w-full bg-slate-900 text-white shadow-md select-none" *ngIf="admin == false">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <button
+        type="button"
+        (click)="toggleSidenav()"
+        class="p-2 rounded-lg hover:bg-slate-800 text-gray-300 hover:text-white transition"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+        </svg>
+      </button>
+
+      <a routerLink="/" class="flex items-center gap-2 text-decoration-none">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center font-bold text-white text-sm">
+          <i class="fa-solid fa-gauge"></i>
+        </div>
+        <span class="text-lg font-bold text-white">SmartStore <span class="text-amber-400">Admin</span></span>
+      </a>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button routerLink="/" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-gray-200 transition flex items-center gap-1.5">
+        <i class="fa-solid fa-arrow-left"></i> Back to Store
+      </button>
+
+      <button mat-icon-button [matMenuTriggerFor]="adminUserMenu" class="text-gray-300 hover:text-white">
+        <mat-icon>account_circle</mat-icon>
+      </button>
+
+      <mat-menu #adminUserMenu="matMenu">
+        <button mat-menu-item routerLink="/admin/prodctmanage">
+          <mat-icon>inventory_2</mat-icon>
+          <span>Manage Products</span>
+        </button>
+        <button mat-menu-item routerLink="/admin/adminordermanage">
+          <mat-icon>receipt_long</mat-icon>
+          <span>Manage Orders</span>
+        </button>
+        <button mat-menu-item routerLink="/">
+          <mat-icon>logout</mat-icon>
+          <span>Exit Admin</span>
+        </button>
+      </mat-menu>
+    </div>
+  </div>
+</div>

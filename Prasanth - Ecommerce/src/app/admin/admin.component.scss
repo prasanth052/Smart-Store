@@ -1,0 +1,9 @@
+/* Ensure active navigation tabs have high-contrast dark text on the yellow/amber background */
+a.router-link-active {
+  color: #020617 !important;
+
+  i,
+  span {
+    color: #020617 !important;
+  }
+}

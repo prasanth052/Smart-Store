@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Center"/><Font ss:FontName="Segoe UI" ss:Size="10"/></Style>
+  <Style ss:ID="Title"><Font ss:FontName="Segoe UI" ss:Size="14" ss:Color="#783F04" ss:Bold="1"/><Interior ss:Color="#FFF2CC" ss:Pattern="Solid"/><Alignment ss:Horizontal="Left" ss:Vertical="Center"/></Style>
+  <Style ss:ID="Subtitle"><Font ss:FontName="Segoe UI" ss:Size="9" ss:Italic="1" ss:Color="#555555"/></Style>
+  <Style ss:ID="Header"><Font ss:FontName="Segoe UI" ss:Size="11" ss:Color="#FFFFFF" ss:Bold="1"/><Interior ss:Color="#B45F06" ss:Pattern="Solid"/><Alignment ss:Horizontal="Left" ss:Vertical="Center"/></Style>
+  <Style ss:ID="SubHeader"><Font ss:FontName="Segoe UI" ss:Size="10" ss:Color="#783F04" ss:Bold="1"/><Interior ss:Color="#FCE5CD" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B45F06"/></Borders></Style>
+  <Style ss:ID="UserInput"><Font ss:FontName="Segoe UI" ss:Size="10" ss:Bold="1" ss:Color="#990000"/><Interior ss:Color="#FFF2CC" ss:Pattern="Solid"/><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><Borders><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CCCCCC"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CCCCCC"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CCCCCC"/><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CCCCCC"/></Borders><NumberFormat ss:Format="#,##0.00"/></Style>
+  <Style ss:ID="UserInputPct"><Font ss:FontName="Segoe UI" ss:Size="10" ss:Bold="1" ss:Color="#990000"/><Interior ss:Color="#FFF2CC" ss:Pattern="Solid"/><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><Borders><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CCCCCC"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CCCCCC"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CCCCCC"/><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CCCCCC"/></Borders><NumberFormat ss:Format="0.00%"/></Style>
+  <Style ss:ID="CurrencyCell"><Font ss:FontName="Segoe UI" ss:Size="10" ss:Bold="1" ss:Color="#134F5C"/><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><NumberFormat ss:Format="&quot;₹&quot;\ #,##0"/></Style>
+  <Style ss:ID="DecimalCell"><Font ss:FontName="Segoe UI" ss:Size="10"/><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><NumberFormat ss:Format="#,##0.00"/></Style>
+  <Style ss:ID="LabelCell"><Font ss:FontName="Segoe UI" ss:Size="10"/><Alignment ss:Horizontal="Left" ss:Vertical="Center"/></Style>
+  <Style ss:ID="BoldLabel"><Font ss:FontName="Segoe UI" ss:Size="10" ss:Bold="1"/><Alignment ss:Horizontal="Left" ss:Vertical="Center"/></Style>
+  <Style ss:ID="NoteCell"><Font ss:FontName="Segoe UI" ss:Size="9" ss:Italic="1" ss:Color="#666666"/><Alignment ss:Horizontal="Left" ss:Vertical="Center"/></Style>
+  <Style ss:ID="ResultRow22K"><Font ss:FontName="Segoe UI" ss:Size="11" ss:Bold="1" ss:Color="#274E13"/><Interior ss:Color="#D9EAD3" ss:Pattern="Solid"/><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><NumberFormat ss:Format="&quot;₹&quot;\ #,##0"/><Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#274E13"/><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#274E13"/></Borders></Style>
+  <Style ss:ID="ResultLabel22K"><Font ss:FontName="Segoe UI" ss:Size="11" ss:Bold="1" ss:Color="#274E13"/><Interior ss:Color="#D9EAD3" ss:Pattern="Solid"/><Alignment ss:Horizontal="Left" ss:Vertical="Center"/><Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#274E13"/><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#274E13"/></Borders></Style>
+  <Style ss:ID="ResultRow24K"><Font ss:FontName="Segoe UI" ss:Size="10" ss:Bold="1" ss:Color="#0B5394"/><Interior ss:Color="#CFE2F3" ss:Pattern="Solid"/><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><NumberFormat ss:Format="&quot;₹&quot;\ #,##0"/></Style>
+  <Style ss:ID="ResultLabel24K"><Font ss:FontName="Segoe UI" ss:Size="10" ss:Bold="1" ss:Color="#0B5394"/><Interior ss:Color="#CFE2F3" ss:Pattern="Solid"/><Alignment ss:Horizontal="Left" ss:Vertical="Center"/></Style>
+ </Styles>
+ <Worksheet ss:Name="Gold Price Calculator">
+  <Table ss:ExpandedColumnCount="4" x:FullColumns="1" x:FullRows="1" ss:DefaultRowHeight="20">
+   <Column ss:AutoFitWidth="0" ss:Width="260"/>
+   <Column ss:AutoFitWidth="0" ss:Width="160"/>
+   <Column ss:AutoFitWidth="0" ss:Width="180"/>
+   <Column ss:AutoFitWidth="0" ss:Width="300"/>
+   <Row ss:Height="26"><Cell ss:MergeAcross="3" ss:StyleID="Title"><Data ss:Type="String">  TAMIL NADU GOLD MARKET PRICE CALCULATOR (DAILY TRACKER)</Data></Cell></Row>
+   <Row ss:Height="18"><Cell ss:MergeAcross="3" ss:StyleID="Subtitle"><Data ss:Type="String">  Exchange Rate automatically updated via ExchangeRate-API (open.er-api.com).</Data></Cell></Row>
+   <Row ss:Height="10"/>
+   <Row ss:Height="22"><Cell ss:MergeAcross="3" ss:StyleID="Header"><Data ss:Type="String">  1. DAILY INPUTS</Data></Cell></Row>
+   <Row>
+    <Cell ss:StyleID="BoldLabel"><Data ss:Type="String">International Gold Rate (USD / Troy Ounce)</Data></Cell>
+    <Cell ss:StyleID="UserInput"><Data ss:Type="Number">3556.00</Data></Cell>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">USD / oz</Data></Cell>
+    <Cell ss:StyleID="NoteCell"><Data ss:Type="String">&lt;== UPDATE DAILY (Spot Gold)</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="BoldLabel"><Data ss:Type="String">USD to INR Exchange Rate (₹ / $)</Data></Cell>
+    <Cell ss:StyleID="UserInput"><Data ss:Type="Number">93.00</Data></Cell>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">INR / USD</Data></Cell>
+    <Cell ss:StyleID="NoteCell"><Data ss:Type="String">Source: https://open.er-api.com/v6/latest/USD</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">Basic Customs Duty &amp; Cess (%)</Data></Cell>
+    <Cell ss:StyleID="UserInputPct"><Data ss:Type="Number">0.06</Data></Cell>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">Effective Duty</Data></Cell>
+    <Cell ss:StyleID="NoteCell"><Data ss:Type="String">Govt standard: 5% BCD + 1% AIDC = 6%</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">Local Market / Association Premium (%)</Data></Cell>
+    <Cell ss:StyleID="UserInputPct"><Data ss:Type="Number">0.1141</Data></Cell>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">Spread</Data></Cell>
+    <Cell ss:StyleID="NoteCell"><Data ss:Type="String">0% for pure landed; ~11.4% to match LiveChennai/MJDMA</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">Troy Ounce Conversion Constant</Data></Cell>
+    <Cell ss:StyleID="DecimalCell"><Data ss:Type="Number">31.1035</Data></Cell>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">Grams / oz</Data></Cell>
+    <Cell ss:StyleID="NoteCell"><Data ss:Type="String">Standard 1 Troy Ounce = 31.1034768 grams</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">Goods and Services Tax (GST %)</Data></Cell>
+    <Cell ss:StyleID="UserInputPct"><Data ss:Type="Number">0.03</Data></Cell>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">GST</Data></Cell>
+    <Cell ss:StyleID="NoteCell"><Data ss:Type="String">Standard 3% GST</Data></Cell>
+   </Row>
+   <Row ss:Height="12"/>
+   <Row ss:Height="22"><Cell ss:MergeAcross="3" ss:StyleID="Header"><Data ss:Type="String">  2. IMPORT LANDED COST BREAKDOWN</Data></Cell></Row>
+   <Row>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">Base Price per Gram in USD</Data></Cell>
+    <Cell ss:StyleID="DecimalCell" ss:Formula="=R5C2/R9C2"><Data ss:Type="Number">114.33</Data></Cell>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">USD / gram</Data></Cell>
+    <Cell ss:StyleID="NoteCell"><Data ss:Type="String">Formula: [Rate in USD] / 31.1035</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">Base Price per Gram in INR (ex-duty)</Data></Cell>
+    <Cell ss:StyleID="CurrencyCell" ss:Formula="=R13C2*R6C2"><Data ss:Type="Number">10632.51</Data></Cell>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">INR / gram</Data></Cell>
+    <Cell ss:StyleID="NoteCell"><Data ss:Type="String">Formula: [USD/g] * [USD/INR Rate]</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">Customs Duty &amp; Cess (6%)</Data></Cell>
+    <Cell ss:StyleID="CurrencyCell" ss:Formula="=R14C2*R7C2"><Data ss:Type="Number">637.95</Data></Cell>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">INR / gram</Data></Cell>
+    <Cell ss:StyleID="NoteCell"><Data ss:Type="String">Formula: [Base INR/g] * 6%</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">Landed Cost at Port (ex-premium)</Data></Cell>
+    <Cell ss:StyleID="CurrencyCell" ss:Formula="=R14C2+R15C2"><Data ss:Type="Number">11270.46</Data></Cell>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">INR / gram</Data></Cell>
+    <Cell ss:StyleID="NoteCell"><Data ss:Type="String">Formula: [Base INR/g] + [Duty]</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">Local Market / Association Margin</Data></Cell>
+    <Cell ss:StyleID="CurrencyCell" ss:Formula="=R16C2*R8C2"><Data ss:Type="Number">1285.96</Data></Cell>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">INR / gram</Data></Cell>
+    <Cell ss:StyleID="NoteCell"><Data ss:Type="String">Formula: [Landed Cost] * [Premium %]</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="BoldLabel"><Data ss:Type="String">Effective 24K Benchmark (INR/g)</Data></Cell>
+    <Cell ss:StyleID="CurrencyCell" ss:Formula="=R16C2+R17C2"><Data ss:Type="Number">12556.42</Data></Cell>
+    <Cell ss:StyleID="LabelCell"><Data ss:Type="String">INR / gram</Data></Cell>
+    <Cell ss:StyleID="NoteCell"><Data ss:Type="String">Formula: [Landed Cost] + [Local Margin]</Data></Cell>
+   </Row>
+   <Row ss:Height="12"/>
+   <Row ss:Height="22"><Cell ss:MergeAcross="3" ss:StyleID="Header"><Data ss:Type="String">  3. TAMIL NADU DAILY BOARD RATES (MJDMA / LiveChennai Format)</Data></Cell></Row>
+   <Row ss:Height="20">
+    <Cell ss:StyleID="SubHeader"><Data ss:Type="String">Gold Purity Category</Data></Cell>
+    <Cell ss:StyleID="SubHeader"><Data ss:Type="String">Rate per 1 Gram (₹)</Data></Cell>
+    <Cell ss:StyleID="SubHeader"><Data ss:Type="String">Rate per 8 Grams / 1 Sovereign (₹)</Data></Cell>
+    <Cell ss:StyleID="SubHeader"><Data ss:Type="String">Calculation Rule</Data></Cell>
+   </Row>
+   <Row ss:Height="22">
+    <Cell ss:StyleID="ResultLabel24K"><Data ss:Type="String">Pure Gold - 24 Karat (999 Purity)</Data></Cell>
+    <Cell ss:StyleID="ResultRow24K" ss:Formula="=ROUND(R18C2,0)"><Data ss:Type="Number">12556</Data></Cell>
+    <Cell ss:StyleID="ResultRow24K" ss:Formula="=RC[-1]*8"><Data ss:Type="Number">100448</Data></Cell>
+    <Cell ss:StyleID="NoteCell"><Data ss:Type="String">Rounded to nearest rupee; 8g = 1g * 8</Data></Cell>
+   </Row>
+   <Row ss:Height="24">
+    <Cell ss:StyleID="ResultLabel22K"><Data ss:Type="String">Standard Gold - 22 Karat (916 Hallmarked)</Data></Cell>
+    <Cell ss:StyleID="ResultRow22K" ss:Formula="=ROUND(R22C2*(22/24),0)"><Data ss:Type="Number">11510</Data></Cell>
+    <Cell ss:StyleID="ResultRow22K" ss:Formula="=RC[-1]*8"><Data ss:Type="Number">92080</Data></Cell>
+    <Cell ss:StyleID="NoteCell"><Data ss:Type="String">★ TAMIL NADU DAILY SOVEREIGN (பவுன்) BENCHMARK</Data></Cell>
+   </Row>
+   <Row ss:Height="12"/>
+   <Row ss:Height="22"><Cell ss:MergeAcross="3" ss:StyleID="Header"><Data ss:Type="String">  4. RETAIL PURCHASE PRICE (INCL. 3% GST)</Data></Cell></Row>
+   <Row ss:Height="20">
+    <Cell ss:StyleID="SubHeader"><Data ss:Type="String">Gold Purity Category</Data></Cell>
+    <Cell ss:StyleID="SubHeader"><Data ss:Type="String">Retail Price / 1 Gram (₹)</Data></Cell>
+    <Cell ss:StyleID="SubHeader"><Data ss:Type="String">Retail Price / 8 Grams (₹)</Data></Cell>
+    <Cell ss:StyleID="SubHeader"><Data ss:Type="String">Notes</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="BoldLabel"><Data ss:Type="String">Pure Gold - 24K (with 3% GST)</Data></Cell>
+    <Cell ss:StyleID="CurrencyCell" ss:Formula="=ROUND(R22C2*(1+R10C2),0)"><Data ss:Type="Number">12933</Data></Cell>
+    <Cell ss:StyleID="CurrencyCell" ss:Formula="=ROUND(R22C3*(1+R10C2),0)"><Data ss:Type="Number">103461</Data></Cell>
+    <Cell ss:StyleID="NoteCell"><Data ss:Type="String">For gold coins &amp; mint bullion biscuits</Data></Cell>
+   </Row>
+   <Row ss:Height="22">
+    <Cell ss:StyleID="BoldLabel"><Data ss:Type="String">Standard Gold - 22K (with 3% GST)</Data></Cell>
+    <Cell ss:StyleID="CurrencyCell" ss:Formula="=ROUND(R23C2*(1+R10C2),0)"><Data ss:Type="Number">11855</Data></Cell>
+    <Cell ss:StyleID="CurrencyCell" ss:Formula="=ROUND(R23C3*(1+R10C2),0)"><Data ss:Type="Number">94842</Data></Cell>
+    <Cell ss:StyleID="NoteCell"><Data ss:Type="String">Base retail gold cost before making charges / VA</Data></Cell>
+   </Row>
+  </Table>
+ </Worksheet>
+</Workbook>

@@ -1,0 +1,211 @@
+<!-- ================= CUSTOMER 2026 SIDEBAR / FILTER DRAWER ================= -->
+<ng-container *ngIf="admin; else adminSidebar">
+  <mat-sidenav-container class="sidenav-container overflow-hidden bg-gray-50 dark:bg-slate-950">
+
+    <!-- Filter Drawer (Amazon / Flipkart 2026 Faceted Filters) -->
+    <mat-sidenav #sidenav mode="side" position="start" [opened]="isSidenavOpen" class="w-72 bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 shadow-xl">
+      <div class="h-full flex flex-col p-4 overflow-y-auto no-scrollbar">
+
+        <!-- Top Header: Title + Clear All -->
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-gray-100 dark:border-slate-800">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-amber-500"></i>
+            <h3 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider m-0">
+              Filters
+            </h3>
+          </div>
+          <button
+            *ngIf="hasActiveFilters()"
+            type="button"
+            (click)="clearAllFilters()"
+            class="text-xs font-bold text-amber-500 hover:text-amber-600 dark:text-amber-400 hover:underline"
+          >
+            Clear All
+          </button>
+        </div>
+
+        <!-- 1. VIP / Assured Toggle (Flipkart Assured / Prime style) -->
+        <div class="p-3 mb-4 rounded-2xl bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-slate-800 dark:to-slate-800/60 border border-amber-200/60 dark:border-amber-400/20">
+          <label class="flex items-center justify-between cursor-pointer">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center text-xs font-black">
+                ⚡
+              </span>
+              <div class="flex flex-col">
+                <span class="text-xs font-black text-gray-900 dark:text-white leading-tight">
+                  SmartStore <span class="text-amber-500">PLUS</span>
+                </span>
+                <span class="text-[10px] text-gray-500 dark:text-gray-400">
+                  Fast 1-Day & Free Delivery
+                </span>
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              [checked]="isAssuredOnly"
+              (change)="toggleAssured()"
+              class="w-4 h-4 text-amber-500 rounded focus:ring-amber-400 cursor-pointer"
+            />
+          </label>
+        </div>
+
+        <!-- 2. Categories -->
+        <div class="mb-5">
+          <h4 class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2.5">
+            Category
+          </h4>
+          <div class="space-y-1">
+            <button
+              *ngFor="let cat of categories"
+              type="button"
+              (click)="selectCategory(cat.key)"
+              [ngClass]="activeCategory === cat.key ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 font-bold border-l-4 border-amber-500' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800'"
+              class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition"
+            >
+              <span>{{ cat.name }}</span>
+              <i *ngIf="activeCategory === cat.key" class="fa-solid fa-check text-[10px] text-amber-500"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Customer Ratings (Amazon 2026 Star Filters) -->
+        <div class="mb-5">
+          <h4 class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2.5">
+            Customer Rating
+          </h4>
+          <div class="space-y-1.5">
+            <button
+              type="button"
+              (click)="setRating(4)"
+              [ngClass]="selectedRating === 4 ? 'ring-2 ring-amber-400 bg-amber-50/50 dark:bg-slate-800' : 'hover:bg-gray-50 dark:hover:bg-slate-800'"
+              class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs transition"
+            >
+              <div class="flex items-center gap-1 text-amber-400">
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-regular fa-star text-gray-300 dark:text-gray-600"></i>
+                <span class="text-gray-700 dark:text-gray-300 ml-1 font-semibold">& Up</span>
+              </div>
+              <span class="text-[10px] text-gray-400 font-medium">4★ & above</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="setRating(3)"
+              [ngClass]="selectedRating === 3 ? 'ring-2 ring-amber-400 bg-amber-50/50 dark:bg-slate-800' : 'hover:bg-gray-50 dark:hover:bg-slate-800'"
+              class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs transition"
+            >
+              <div class="flex items-center gap-1 text-amber-400">
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-regular fa-star text-gray-300 dark:text-gray-600"></i>
+                <i class="fa-regular fa-star text-gray-300 dark:text-gray-600"></i>
+                <span class="text-gray-700 dark:text-gray-300 ml-1 font-semibold">& Up</span>
+              </div>
+              <span class="text-[10px] text-gray-400 font-medium">3★ & above</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Price Ranges -->
+        <div class="mb-5">
+          <h4 class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2.5">
+            Price
+          </h4>
+          <div class="space-y-1.5">
+            <label
+              *ngFor="let range of priceOptions; let i = index"
+              class="flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300 cursor-pointer hover:text-amber-500 transition py-1"
+            >
+              <input
+                type="checkbox"
+                (change)="togglePrice(range)"
+                class="w-4 h-4 text-amber-500 rounded focus:ring-amber-400 cursor-pointer"
+              />
+              <span>{{ getPriceLabel(i) }}</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 5. Discounts -->
+        <div class="mb-5">
+          <h4 class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2.5">
+            Discount
+          </h4>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              *ngFor="let discount of discountOptions"
+              type="button"
+              (click)="toggleDiscount(discount)"
+              [ngClass]="selectedDiscounts.includes(discount) ? 'bg-amber-400 text-slate-950 font-bold shadow' : 'bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200'"
+              class="py-1.5 px-2 rounded-xl text-xs font-semibold transition active:scale-95 text-center"
+            >
+              {{ discount }}% or more
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </mat-sidenav>
+
+    <!-- Main Content Outlet -->
+    <mat-sidenav-content class="min-h-screen bg-gray-50 dark:bg-slate-950">
+      <router-outlet></router-outlet>
+      <app-footer></app-footer>
+    </mat-sidenav-content>
+
+  </mat-sidenav-container>
+</ng-container>
+
+<!-- ================= ADMIN 2026 SIDEBAR ================= -->
+<ng-template #adminSidebar>
+  <mat-sidenav-container class="sidenav-containerAdmin overflow-hidden bg-slate-950">
+    <mat-sidenav #sidenav mode="side" position="start" [opened]="isSidenavOpen" class="w-64 bg-slate-900 border-r border-slate-800">
+      <div class="p-4">
+        <div class="flex items-center gap-2.5 pb-4 mb-4 border-b border-slate-800">
+          <div class="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center font-bold">
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-white leading-tight m-0">Admin Portal</h4>
+            <span class="text-[10px] text-gray-400">Management & Stats</span>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div *ngFor="let menu of adminMenus">
+            <button
+              type="button"
+              (click)="toggleSubmenu(menu.key)"
+              class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-gray-300 hover:text-white hover:bg-slate-800 transition"
+            >
+              <div class="flex items-center gap-2.5">
+                <mat-icon class="text-gray-400 text-sm">{{ menu.icon }}</mat-icon>
+                <span>{{ menu.label }}</span>
+              </div>
+              <i class="fa-solid" [ngClass]="activeSubmenu === menu.key ? 'fa-chevron-up text-[10px]' : 'fa-chevron-down text-[10px]'"></i>
+            </button>
+
+            <div *ngIf="activeSubmenu === menu.key" class="ml-6 my-1 pl-3 border-l-2 border-slate-800 space-y-1">
+              <a
+                *ngFor="let item of menu.items"
+                [routerLink]="item.link"
+                routerLinkActive="text-amber-400 font-bold"
+                class="block py-1.5 text-xs text-gray-400 hover:text-white text-decoration-none transition"
+              >
+                {{ item.label }}
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-sidenav>
+
+    <mat-sidenav-content class="min-h-screen bg-slate-950">
+      <router-outlet></router-outlet>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</ng-template>

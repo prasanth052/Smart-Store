@@ -1,0 +1,13 @@
+[build]
+  command = "npm run build:static"
+  publish = "dist/prasanth/browser"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Angular routes are client-side, so every unknown path must fall through to
+# index.html instead of returning a 404.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

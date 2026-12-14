@@ -1,0 +1,560 @@
+<div class="space-y-6">
+
+  <!-- ================= TOP WELCOME & METRICS RIBBON ================= -->
+  <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="text-xs font-bold text-amber-400 uppercase tracking-widest flex items-center gap-1.5">
+          <i class="fa-solid fa-sparkles"></i> 2026 Financial & Logistics Radar
+        </span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-white m-0 tracking-tight">
+        Store Performance Dashboard
+      </h1>
+      <p class="text-xs text-slate-400 mt-1 m-0">
+        Today's Net Profit: <strong class="text-emerald-400">₹48,250</strong> • <strong>38 Shipments</strong> currently moving across courier networks.
+      </p>
+    </div>
+
+    <!-- Timeframe Filters & Export -->
+    <div class="flex items-center gap-2 bg-slate-950/70 p-1.5 rounded-2xl border border-slate-800">
+      <button
+        type="button"
+        (click)="selectedTimeframe = 'today'"
+        class="text-xs font-bold px-3 py-1.5 rounded-xl transition"
+        [ngClass]="selectedTimeframe === 'today' ? 'bg-amber-400 !text-slate-950 shadow-sm' : 'text-slate-400 hover:text-white'"
+      >
+        Today
+      </button>
+      <button
+        type="button"
+        (click)="selectedTimeframe = 'week'"
+        class="text-xs font-bold px-3 py-1.5 rounded-xl transition"
+        [ngClass]="selectedTimeframe === 'week' ? 'bg-amber-400 !text-slate-950 shadow-sm' : 'text-slate-400 hover:text-white'"
+      >
+        This Week
+      </button>
+      <button
+        type="button"
+        (click)="selectedTimeframe = 'month'"
+        class="text-xs font-bold px-3 py-1.5 rounded-xl transition"
+        [ngClass]="selectedTimeframe === 'month' ? 'bg-amber-400 !text-slate-950 shadow-sm' : 'text-slate-400 hover:text-white'"
+      >
+        This Month
+      </button>
+      <button
+        type="button"
+        (click)="selectedTimeframe = 'year'"
+        class="text-xs font-bold px-3 py-1.5 rounded-xl transition"
+        [ngClass]="selectedTimeframe === 'year' ? 'bg-amber-400 !text-slate-950 shadow-sm' : 'text-slate-400 hover:text-white'"
+      >
+        2026 YTD
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= 6 INTERACTIVE KPI STAT CARDS ================= -->
+  <div>
+    <div class="flex items-center justify-between mb-3 px-1">
+      <h2 class="text-sm font-black uppercase tracking-wider text-slate-300 m-0 flex items-center gap-2">
+        <i class="fa-solid fa-layer-group text-amber-400"></i> Executive Performance Metrics
+      </h2>
+      <span class="text-xs text-slate-400 italic">
+        💡 Click any card below to open detailed drill-down analysis
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4">
+      <div
+        *ngFor="let stat of stats"
+        (click)="openCardDetails(stat.key)"
+        class="group bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 hover:border-amber-400/50 rounded-3xl p-5 shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between relative overflow-hidden"
+      >
+        <!-- Background subtle accent glow on hover -->
+        <div class="absolute -right-8 -bottom-8 w-24 h-24 rounded-full bg-gradient-to-tr opacity-10 group-hover:opacity-20 transition duration-500" [ngClass]="stat.color"></div>
+
+        <div>
+          <!-- Top row: Badge + Icon -->
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700/60">
+              {{ stat.badge }}
+            </span>
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr flex items-center justify-center text-slate-950 text-sm font-bold shadow-md" [ngClass]="stat.color">
+              <i [class]="stat.icon"></i>
+            </div>
+          </div>
+
+          <!-- Label -->
+          <p class="text-xs font-bold text-slate-400 group-hover:text-slate-200 transition m-0">
+            {{ stat.label }}
+          </p>
+
+          <!-- Main Value -->
+          <h3 class="text-2xl font-black text-white mt-1 mb-1 tracking-tight group-hover:text-amber-400 transition">
+            {{ stat.value }}
+          </h3>
+
+          <!-- Subtext -->
+          <p class="text-[11px] text-slate-400 font-medium m-0 truncate">
+            {{ stat.subValue }}
+          </p>
+        </div>
+
+        <!-- Footer: Trend & Click Prompt -->
+        <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
+          <span
+            class="font-bold flex items-center gap-1"
+            [ngClass]="stat.isPositive ? 'text-emerald-400' : 'text-rose-400'"
+          >
+            <i class="fa-solid" [ngClass]="stat.isPositive ? 'fa-arrow-up-right' : 'fa-triangle-exclamation'"></i>
+            {{ stat.change }}
+          </span>
+          <span class="text-slate-500 group-hover:text-amber-400 transition flex items-center gap-1 text-[10px] font-semibold">
+            <span>Details</span>
+            <i class="fa-solid fa-chevron-right text-[8px]"></i>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DRILL-DOWN DETAIL MODAL (WHEN A CARD IS CLICKED) ================= -->
+  <div
+    *ngIf="activeDetailModal"
+    class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+  >
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl text-white relative max-h-[90vh] overflow-y-auto no-scrollbar">
+
+      <!-- Modal Close Button -->
+      <button
+        (click)="closeDetailModal()"
+        class="absolute top-5 right-5 text-slate-400 hover:text-white p-2 text-xl transition"
+      >
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <!-- 1. PROFIT & MARGINS DRILL-DOWN -->
+      <div *ngIf="activeDetailModal === 'profit'" class="space-y-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 text-xl font-black shadow-lg">
+            <i class="fa-solid fa-arrow-trend-up"></i>
+          </div>
+          <div>
+            <h3 class="text-xl font-black text-white m-0">Net Profit & Margins Analysis</h3>
+            <p class="text-xs text-slate-400 m-0">Comprehensive financial audit breakdown for 2026</p>
+          </div>
+        </div>
+
+        <!-- Profit Financial Summary Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
+            <span class="text-[11px] text-slate-400 font-bold block uppercase">Gross Revenue</span>
+            <span class="text-lg font-black text-white">₹{{ profitBreakdown.grossRevenue | number }}</span>
+          </div>
+          <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
+            <span class="text-[11px] text-slate-400 font-bold block uppercase">Cost of Goods (COGS)</span>
+            <span class="text-lg font-black text-rose-400">-₹{{ profitBreakdown.costOfGoods | number }}</span>
+          </div>
+          <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
+            <span class="text-[11px] text-slate-400 font-bold block uppercase">Shipping & Logistics</span>
+            <span class="text-lg font-black text-rose-400">-₹{{ profitBreakdown.shippingAndPackaging | number }}</span>
+          </div>
+          <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
+            <span class="text-[11px] text-slate-400 font-bold block uppercase">Gross Profit</span>
+            <span class="text-lg font-black text-emerald-400">₹{{ profitBreakdown.grossProfit | number }}</span>
+          </div>
+          <div class="bg-emerald-950/60 p-3.5 rounded-2xl border border-emerald-500/40">
+            <span class="text-[11px] text-emerald-300 font-bold block uppercase">Clean Net Profit</span>
+            <span class="text-lg font-black text-emerald-300">₹{{ profitBreakdown.netProfit | number }}</span>
+          </div>
+          <div class="bg-amber-950/60 p-3.5 rounded-2xl border border-amber-500/40">
+            <span class="text-[11px] text-amber-300 font-bold block uppercase">Net Profit Margin</span>
+            <span class="text-lg font-black text-amber-300">{{ profitBreakdown.netMarginPercent }}%</span>
+          </div>
+        </div>
+
+        <!-- Top Profit Contributors Table -->
+        <div>
+          <h4 class="text-xs font-black uppercase tracking-wider text-slate-300 mb-2">
+            Top Profit-Generating Flagships
+          </h4>
+          <div class="bg-slate-800/50 rounded-2xl border border-slate-700 overflow-hidden">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-800 text-slate-400 uppercase text-[10px]">
+                <tr>
+                  <th class="p-3">Product</th>
+                  <th class="p-3">Cost Price</th>
+                  <th class="p-3">Selling Price</th>
+                  <th class="p-3">Profit / Unit</th>
+                  <th class="p-3">Margin %</th>
+                  <th class="p-3">Sold</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800">
+                <tr *ngFor="let item of profitBreakdown.topProfitableProducts">
+                  <td class="p-3 font-bold text-white">{{ item.name }}</td>
+                  <td class="p-3 text-slate-400">₹{{ item.cost | number }}</td>
+                  <td class="p-3 text-white font-bold">₹{{ item.sell | number }}</td>
+                  <td class="p-3 text-emerald-400 font-black">+₹{{ item.profit | number }}</td>
+                  <td class="p-3 font-bold text-amber-400">{{ item.margin }}%</td>
+                  <td class="p-3 text-slate-300">{{ item.unitsSold }} units</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. REVENUE & PAYMENT METHODS DRILL-DOWN -->
+      <div *ngIf="activeDetailModal === 'revenue'" class="space-y-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-400 flex items-center justify-center text-slate-950 text-xl font-black shadow-lg">
+            <i class="fa-solid fa-indian-rupee-sign"></i>
+          </div>
+          <div>
+            <h3 class="text-xl font-black text-white m-0">Gross Revenue & Payment Channels</h3>
+            <p class="text-xs text-slate-400 m-0">Breakdown across payment methods and customer settlements</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
+            <span class="text-[11px] text-slate-400 font-bold block uppercase">Total Revenue</span>
+            <span class="text-lg font-black text-amber-400">₹28,45,600</span>
+          </div>
+          <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
+            <span class="text-[11px] text-slate-400 font-bold block uppercase">Average Order Value</span>
+            <span class="text-lg font-black text-white">₹1,920</span>
+          </div>
+          <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
+            <span class="text-[11px] text-slate-400 font-bold block uppercase">Refund Rate</span>
+            <span class="text-lg font-black text-emerald-400">0.8% (Very Low)</span>
+          </div>
+          <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
+            <span class="text-[11px] text-slate-400 font-bold block uppercase">Settlement Status</span>
+            <span class="text-lg font-black text-emerald-400">Instant T+0</span>
+          </div>
+        </div>
+
+        <!-- Payment Distribution List -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-black uppercase tracking-wider text-slate-300">
+            Payment Mode Volume Breakdown
+          </h4>
+          <div *ngFor="let pay of paymentBreakdown" class="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-white">{{ pay.method }}</span>
+              <span class="font-black text-amber-400">{{ pay.percentage }}% (₹{{ pay.amount | number }})</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+              <div class="h-full rounded-full" [ngClass]="pay.color" [style.width.%]="pay.percentage"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>{{ pay.count }} Successful transactions</span>
+              <span class="text-emerald-400 font-semibold">100% Encrypted</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. ORDERS & ACTIVE SHIPMENTS DRILL-DOWN -->
+      <div *ngIf="activeDetailModal === 'orders' || activeDetailModal === 'active-orders'" class="space-y-5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-500 to-indigo-500 flex items-center justify-center text-white text-xl font-black shadow-lg">
+              <i class="fa-solid fa-truck-fast"></i>
+            </div>
+            <div>
+              <h3 class="text-xl font-black text-white m-0">Live Orders & Shipment Dispatch</h3>
+              <p class="text-xs text-slate-400 m-0">Real-time status of orders placed across India</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            (click)="navigateToOrders()"
+            class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs px-4 py-2 rounded-xl transition"
+          >
+            Manage All Orders →
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div
+            *ngFor="let ord of recentOrders"
+            class="p-4 rounded-2xl bg-slate-800/60 border border-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
+          >
+            <div>
+              <div class="flex items-center gap-2">
+                <strong class="text-sm font-bold text-white">#{{ ord.orderId }}</strong>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-700 text-amber-400">
+                  {{ ord.deliverySpeed }}
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 m-0 mt-1">
+                {{ ord.deliveryAddress.fullName }} • {{ ord.deliveryAddress.city }} ({{ ord.items.length }} Items)
+              </p>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <span class="text-sm font-black text-emerald-400">₹{{ ord.totalAmount | number }}</span>
+              <span
+                class="text-xs font-bold px-3 py-1 rounded-full"
+                [ngClass]="ord.status === 'Delivered' ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/30' : 'bg-amber-950 text-amber-400 border border-amber-500/30'"
+              >
+                {{ ord.status }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. LOW STOCK ALERT DRILL-DOWN (WITH 1-CLICK RESTOCK) -->
+      <div *ngIf="activeDetailModal === 'low-stock' || activeDetailModal === 'stock'" class="space-y-5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-rose-500 to-red-400 flex items-center justify-center text-white text-xl font-black shadow-lg">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+              <h3 class="text-xl font-black text-white m-0">Critical Low Stock Radar</h3>
+              <p class="text-xs text-slate-400 m-0">Restock catalog units with 1-click supplier replenishment</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            (click)="navigateToStock()"
+            class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs px-4 py-2 rounded-xl transition"
+          >
+            Full Stock Audit →
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div
+            *ngFor="let item of lowStockItems"
+            class="p-4 rounded-2xl bg-slate-800/60 border border-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
+          >
+            <div>
+              <span class="text-[10px] font-bold uppercase text-amber-400">{{ item.brand }} • {{ item.category }}</span>
+              <h4 class="text-sm font-bold text-white m-0">{{ item.productName }}</h4>
+              <p class="text-xs text-rose-400 font-bold m-0 mt-0.5">
+                Current Warehouse Stock: Only {{ item.stock }} units remaining!
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                (click)="quickRestock(item, 25)"
+                class="bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs px-3 py-1.5 rounded-xl transition active:scale-95"
+              >
+                +25 Units
+              </button>
+              <button
+                type="button"
+                (click)="quickRestock(item, 50)"
+                class="bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs px-3.5 py-1.5 rounded-xl shadow transition active:scale-95"
+              >
+                +50 Restock
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="pt-4 mt-6 border-t border-slate-800 flex justify-end">
+        <button
+          type="button"
+          (click)="closeDetailModal()"
+          class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition"
+        >
+          Close Detail View
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= 4 2026 APEXCHARTS GRIDS ================= -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Chart 1: Revenue vs Profit Trend (8 Cols) -->
+    <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-black text-white m-0 tracking-tight flex items-center gap-2">
+            <i class="fa-solid fa-chart-area text-amber-400"></i> Monthly Revenue & Net Profit Margins
+          </h3>
+          <p class="text-[11px] text-slate-400 m-0">Comparison of top-line revenue vs bottom-line profit</p>
+        </div>
+        <span class="text-[11px] font-bold text-emerald-400 bg-emerald-950/80 px-2.5 py-1 rounded-full border border-emerald-500/30">
+          +24.2% YoY Growth
+        </span>
+      </div>
+
+      <div class="pt-2">
+        <apx-chart
+          *ngIf="lineChartOptions"
+          [series]="lineChartOptions.series"
+          [chart]="lineChartOptions.chart"
+          [colors]="lineChartOptions.colors"
+          [stroke]="lineChartOptions.stroke"
+          [xaxis]="lineChartOptions.xaxis"
+          [yaxis]="lineChartOptions.yaxis"
+          [fill]="lineChartOptions.fill"
+          [grid]="lineChartOptions.grid"
+          [legend]="lineChartOptions.legend"
+          [theme]="lineChartOptions.theme"
+        ></apx-chart>
+      </div>
+    </div>
+
+    <!-- Chart 2: Order Status Pipeline (4 Cols) -->
+    <div class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-black text-white m-0 tracking-tight flex items-center gap-2">
+            <i class="fa-solid fa-chart-pie text-blue-400"></i> Order Fulfillment
+          </h3>
+          <p class="text-[11px] text-slate-400 m-0">Live status of 1,482 orders</p>
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <apx-chart
+          *ngIf="donutChartOptions"
+          [series]="donutChartOptions.series"
+          [chart]="donutChartOptions.chart"
+          [labels]="donutChartOptions.labels"
+          [colors]="donutChartOptions.colors"
+          [legend]="donutChartOptions.legend"
+          [plotOptions]="donutChartOptions.plotOptions"
+          [stroke]="donutChartOptions.stroke"
+          [theme]="donutChartOptions.theme"
+        ></apx-chart>
+      </div>
+    </div>
+
+    <!-- Chart 3: Category Revenue & Profit Bar Chart (6 Cols) -->
+    <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-black text-white m-0 tracking-tight flex items-center gap-2">
+            <i class="fa-solid fa-chart-column text-emerald-400"></i> Category Sales vs Profit Share
+          </h3>
+          <p class="text-[11px] text-slate-400 m-0">Revenue generation across top product categories</p>
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <apx-chart
+          *ngIf="barChartOptions"
+          [series]="barChartOptions.series"
+          [chart]="barChartOptions.chart"
+          [colors]="barChartOptions.colors"
+          [xaxis]="barChartOptions.xaxis"
+          [yaxis]="barChartOptions.yaxis"
+          [plotOptions]="barChartOptions.plotOptions"
+          [grid]="barChartOptions.grid"
+          [legend]="barChartOptions.legend"
+          [theme]="barChartOptions.theme"
+        ></apx-chart>
+      </div>
+    </div>
+
+    <!-- Chart 4: Hourly Peak Traffic Heatmap (6 Cols) -->
+    <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-black text-white m-0 tracking-tight flex items-center gap-2">
+            <i class="fa-solid fa-fire text-amber-500"></i> Peak Shopping Hours Traffic
+          </h3>
+          <p class="text-[11px] text-slate-400 m-0">Conversion density across days of week</p>
+        </div>
+        <span class="text-[10px] font-bold text-amber-400 bg-amber-950/60 px-2 py-0.5 rounded-md border border-amber-500/30">
+          Peak at 8:00 PM
+        </span>
+      </div>
+
+      <div class="pt-2">
+        <apx-chart
+          *ngIf="heatmapChartOptions"
+          [series]="heatmapChartOptions.series"
+          [chart]="heatmapChartOptions.chart"
+          [xaxis]="heatmapChartOptions.xaxis"
+          [plotOptions]="heatmapChartOptions.plotOptions"
+          [theme]="heatmapChartOptions.theme"
+        ></apx-chart>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================= RECENT CUSTOMER ORDERS TABLE ================= -->
+  <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 class="text-base font-black text-white m-0 tracking-tight flex items-center gap-2">
+          <i class="fa-solid fa-clock-rotate-left text-amber-400"></i> Recent Real-time Customer Orders
+        </h3>
+        <p class="text-xs text-slate-400 m-0">Synced live with customer checkout and fulfillment radar</p>
+      </div>
+      <a
+        routerLink="/admin/adminordermanage"
+        class="bg-slate-800 hover:bg-slate-700 text-amber-400 font-black text-xs px-4 py-2 rounded-xl transition flex items-center gap-1.5 text-decoration-none"
+      >
+        <span>Open Logistics Hub</span>
+        <i class="fa-solid fa-arrow-right text-[10px]"></i>
+      </a>
+    </div>
+
+    <div class="overflow-x-auto rounded-2xl border border-slate-800">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-800 text-slate-400 uppercase text-[10px]">
+          <tr>
+            <th class="p-3.5">Order ID</th>
+            <th class="p-3.5">Date & Time</th>
+            <th class="p-3.5">Customer</th>
+            <th class="p-3.5">Destination</th>
+            <th class="p-3.5">Payment</th>
+            <th class="p-3.5">Amount</th>
+            <th class="p-3.5">Delivery Status</th>
+            <th class="p-3.5 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800">
+          <tr *ngFor="let ord of recentOrders" class="hover:bg-slate-800/40 transition">
+            <td class="p-3.5 font-bold text-white">#{{ ord.orderId }}</td>
+            <td class="p-3.5 text-slate-400">{{ ord.orderDate }}</td>
+            <td class="p-3.5 font-bold text-slate-200">{{ ord.deliveryAddress.fullName }}</td>
+            <td class="p-3.5 text-slate-400">{{ ord.deliveryAddress.city }} - {{ ord.deliveryAddress.pincode }}</td>
+            <td class="p-3.5">
+              <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-semibold border border-slate-700 text-[11px]">
+                {{ ord.paymentMethod }}
+              </span>
+            </td>
+            <td class="p-3.5 font-black text-emerald-400">₹{{ ord.totalAmount | number }}</td>
+            <td class="p-3.5">
+              <span
+                class="px-2.5 py-1 rounded-full font-bold text-[11px]"
+                [ngClass]="ord.status === 'Delivered' ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/30' : (ord.status === 'Cancelled' ? 'bg-rose-950 text-rose-400 border border-rose-500/30' : 'bg-amber-950 text-amber-400 border border-amber-500/30')"
+              >
+                {{ ord.status }}
+              </span>
+            </td>
+            <td class="p-3.5 text-right">
+              <a
+                routerLink="/admin/adminordermanage"
+                class="text-amber-400 hover:text-amber-300 font-bold hover:underline"
+              >
+                Track Live →
+              </a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,22 @@
+<!-- Customer Layout with Sidebar -->
+<ng-container *ngIf="Sidebar && !adminSidebar; else userScreenNoSidebar">
+  <app-navbar [admin]="true"></app-navbar>
+  <app-sidebar [admin]="true"></app-sidebar>
+</ng-container>
+
+<!-- Customer Layout with No Sidebar (Product Details, Cart, Orders, Address) -->
+<ng-template #userScreenNoSidebar>
+  <ng-container *ngIf="!Sidebar && !adminSidebar; else admin">
+    <app-navbar [admin]="true"></app-navbar>
+    <main class="min-h-screen">
+      <router-outlet></router-outlet>
+    </main>
+    <app-footer></app-footer>
+  </ng-container>
+</ng-template>
+
+<!-- Admin Layout -->
+<ng-template #admin>
+  <app-navbar [admin]="false"></app-navbar>
+  <app-sidebar [admin]="false"></app-sidebar>
+</ng-template>

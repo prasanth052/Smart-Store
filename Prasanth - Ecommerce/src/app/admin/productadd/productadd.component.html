@@ -1,0 +1,366 @@
+<div class="space-y-6">
+
+  <!-- ================= HEADER & QUICK PRESETS ================= -->
+  <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div>
+      <span class="text-xs font-bold text-amber-400 uppercase tracking-widest flex items-center gap-1.5">
+        <i class="fa-solid fa-circle-plus"></i> Catalog Management
+      </span>
+      <h1 class="text-2xl font-black text-white m-0 mt-1">
+        Create New Product SKU
+      </h1>
+      <p class="text-xs text-slate-400 mt-1 m-0">
+        Enter product parameters, real-time profit calculations, and warehouse inventory allocation.
+      </p>
+    </div>
+
+    <!-- Quick Presets -->
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-xs text-slate-400 font-semibold mr-1">Quick Sample:</span>
+      <button
+        *ngFor="let p of samplePresets"
+        type="button"
+        (click)="applyPreset(p)"
+        class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-[11px] font-bold px-3 py-1.5 rounded-xl border border-slate-700 transition"
+      >
+        {{ p.title }}
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= FORM & LIVE PREVIEW GRID ================= -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- LEFT: FORM (8 cols) -->
+    <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-6">
+
+      <form [formGroup]="productForm" (ngSubmit)="onSubmit()" class="space-y-6">
+
+        <!-- 1. Basic Details -->
+        <div>
+          <h3 class="text-xs font-black uppercase tracking-wider text-amber-400 mb-3 flex items-center gap-1.5">
+            <i class="fa-solid fa-info-circle"></i> 1. Product Identity
+          </h3>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Product Title *</label>
+              <input
+                type="text"
+                formControlName="productName"
+                placeholder="e.g. Apple iPhone 16 Pro Max 256GB"
+                class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 transition"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Brand Name *</label>
+                <input
+                  type="text"
+                  formControlName="brand"
+                  placeholder="e.g. Apple, Sony, Nike"
+                  class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 transition"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Category *</label>
+                <select
+                  formControlName="category"
+                  class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 cursor-pointer"
+                >
+                  <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">SKU Code *</label>
+                <input
+                  type="text"
+                  formControlName="sku"
+                  placeholder="SKU-8921"
+                  class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 transition"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Pricing & Financials Calculator -->
+        <div class="pt-4 border-t border-slate-800">
+          <h3 class="text-xs font-black uppercase tracking-wider text-emerald-400 mb-3 flex items-center gap-1.5">
+            <i class="fa-solid fa-calculator"></i> 2. Pricing & Live Profit Engine
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">MRP Base Price (₹) *</label>
+              <input
+                type="number"
+                formControlName="mrp"
+                class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 transition"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Discount % *</label>
+              <input
+                type="number"
+                formControlName="discount"
+                class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 transition"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Cost Price (COGS in ₹) *</label>
+              <input
+                type="number"
+                formControlName="costPrice"
+                class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 transition"
+              />
+            </div>
+          </div>
+
+          <!-- Real-time Financial Outcome Callout -->
+          <div class="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-950 border border-slate-800">
+            <div>
+              <span class="text-[10px] text-slate-400 font-bold uppercase block">Customer Pays</span>
+              <strong class="text-base font-black text-white">₹{{ calculatedSellingPrice | number }}</strong>
+            </div>
+            <div>
+              <span class="text-[10px] text-slate-400 font-bold uppercase block">Net Profit / Unit</span>
+              <strong class="text-base font-black" [ngClass]="calculatedProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'">
+                {{ calculatedProfit >= 0 ? '+' : '' }}₹{{ calculatedProfit | number }}
+              </strong>
+            </div>
+            <div>
+              <span class="text-[10px] text-slate-400 font-bold uppercase block">Profit Margin</span>
+              <strong class="text-base font-black" [ngClass]="calculatedMargin >= 20 ? 'text-amber-400' : 'text-slate-300'">
+                {{ calculatedMargin }}%
+              </strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Inventory & Image -->
+        <div class="pt-4 border-t border-slate-800">
+          <h3 class="text-xs font-black uppercase tracking-wider text-blue-400 mb-3 flex items-center gap-1.5">
+            <i class="fa-solid fa-boxes-stacked"></i> 3. Inventory & Media
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Warehouse Stock Quantity *</label>
+              <input
+                type="number"
+                formControlName="stock"
+                class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 transition"
+              />
+            </div>
+
+            <!-- Image Source: Local File Upload (MongoDB/Base64) or Web URL -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-bold text-slate-300 m-0">Product Image *</label>
+                <div class="flex items-center gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[10px]">
+                  <button
+                    type="button"
+                    (click)="setImageSourceMode('upload')"
+                    [ngClass]="imageSourceMode === 'upload' ? 'bg-amber-400 !text-slate-950 font-black shadow' : 'text-slate-400 hover:text-white'"
+                    class="px-2 py-0.5 rounded-md transition"
+                  >
+                    <i class="fa-solid fa-upload mr-1"></i>From PC
+                  </button>
+                  <button
+                    type="button"
+                    (click)="setImageSourceMode('url')"
+                    [ngClass]="imageSourceMode === 'url' ? 'bg-amber-400 !text-slate-950 font-black shadow' : 'text-slate-400 hover:text-white'"
+                    class="px-2 py-0.5 rounded-md transition"
+                  >
+                    <i class="fa-solid fa-link mr-1"></i>Web URL
+                  </button>
+                </div>
+              </div>
+
+              <!-- Option A: Upload Local Image from Device (Supports Multiple Images) -->
+              <div *ngIf="imageSourceMode === 'upload'" class="space-y-2">
+                <input
+                  type="file"
+                  #fileInput
+                  multiple
+                  accept="image/png, image/jpeg, image/jpg, image/webp"
+                  (change)="onFileSelected($event)"
+                  class="hidden"
+                />
+
+                <!-- Empty state (Click to browse) -->
+                <div
+                  *ngIf="uploadedImages.length === 0"
+                  (click)="fileInput.click()"
+                  class="border-2 border-dashed border-slate-700 hover:border-amber-400 bg-slate-950/60 hover:bg-slate-950 rounded-xl p-3 text-center cursor-pointer transition group"
+                >
+                  <div class="w-8 h-8 mx-auto mb-1 rounded-lg bg-slate-800 group-hover:bg-amber-400/20 text-slate-400 group-hover:text-amber-400 flex items-center justify-center transition">
+                    <i class="fa-solid fa-images text-sm"></i>
+                  </div>
+                  <p class="text-xs font-bold text-slate-200 group-hover:text-white m-0">
+                    Click to choose 1 or more photos from your computer
+                  </p>
+                  <span class="text-[10px] text-slate-400 block mt-0.5">
+                    Select multiple angles (Front, Side, Back) • Saved in MongoDB
+                  </span>
+                </div>
+
+                <!-- Multiple Selected files strip -->
+                <div *ngIf="uploadedImages.length > 0" class="space-y-2">
+                  <div class="flex items-center justify-between text-[11px] text-slate-400">
+                    <span class="text-emerald-400 font-bold flex items-center gap-1">
+                      <i class="fa-solid fa-check"></i> {{ uploadedImages.length }} Photos Loaded
+                    </span>
+                    <button
+                      type="button"
+                      (click)="fileInput.click()"
+                      class="text-amber-400 hover:underline font-bold"
+                    >
+                      + Add More Photos
+                    </button>
+                  </div>
+
+                  <div class="flex flex-wrap gap-2">
+                    <div
+                      *ngFor="let img of uploadedImages; let idx = index"
+                      (click)="setPrimaryImage(img)"
+                      class="relative w-14 h-14 rounded-xl border p-0.5 bg-slate-900 cursor-pointer transition-all group overflow-hidden"
+                      [ngClass]="previewImageUrl === img ? 'border-amber-400 ring-2 ring-amber-400/50' : 'border-slate-700 hover:border-slate-500'"
+                      title="Click to set as main cover photo"
+                    >
+                      <img [src]="img" alt="Uploaded" class="w-full h-full object-cover rounded-lg" />
+                      <span *ngIf="previewImageUrl === img" class="absolute top-0.5 left-0.5 bg-amber-400 text-slate-950 text-[8px] font-black px-1 rounded shadow">
+                        COVER
+                      </span>
+                      <button
+                        type="button"
+                        (click)="removeUploadedImage(idx, $event)"
+                        class="absolute top-0.5 right-0.5 w-4 h-4 bg-red-600 hover:bg-red-700 text-white rounded-full flex items-center justify-center text-[8px] opacity-0 group-hover:opacity-100 transition shadow"
+                        title="Remove photo"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Option B: Paste Web URL -->
+              <div *ngIf="imageSourceMode === 'url'">
+                <input
+                  type="text"
+                  formControlName="imageUrl"
+                  placeholder="https://images.unsplash.com/..."
+                  class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 transition"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <label class="block text-xs font-bold text-slate-300 mb-1">Product Description</label>
+            <textarea
+              rows="3"
+              formControlName="fullDescription"
+              class="w-full bg-slate-950 border border-slate-800 text-xs text-white p-3 rounded-xl focus:outline-none focus:border-amber-400 transition"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- 4. Badges & Options -->
+        <div class="pt-4 border-t border-slate-800 flex flex-wrap items-center gap-6 text-xs">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" formControlName="isAssured" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-400" />
+            <span class="font-bold text-white">SmartStore Plus Assured</span>
+          </label>
+
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" formControlName="freeShipping" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-400" />
+            <span class="font-bold text-white">Free Express Delivery</span>
+          </label>
+
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" formControlName="isBestSeller" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-400" />
+            <span class="font-bold text-white">Best Seller Ribbon</span>
+          </label>
+        </div>
+
+        <!-- Submit & Actions -->
+        <div class="pt-6 border-t border-slate-800 flex items-center justify-end gap-3">
+          <a
+            routerLink="/admin/prodctmanage"
+            class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs px-5 py-3 rounded-xl transition text-decoration-none"
+          >
+            Cancel
+          </a>
+          <button
+            type="submit"
+            class="bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-slate-950 font-black text-xs px-7 py-3 rounded-xl shadow-lg transition active:scale-95 flex items-center gap-2"
+          >
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Publish Product to Store</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- RIGHT: LIVE PRODUCT CARD PREVIEW (4 cols) -->
+    <div class="lg:col-span-4 space-y-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl sticky top-24">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-black uppercase text-amber-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-eye"></i> Customer Card Preview
+          </span>
+          <span class="text-[10px] text-slate-500 font-mono">Live Rendering</span>
+        </div>
+
+        <!-- Preview Card -->
+        <div class="bg-white dark:bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-lg text-slate-900 dark:text-white">
+          <div class="relative aspect-[4/3] bg-slate-900 flex items-center justify-center p-3">
+            <img
+              [src]="previewImageUrl"
+              alt="Preview"
+              class="max-h-full max-w-full object-contain"
+            />
+            <span *ngIf="productForm.get('discount')?.value" class="absolute top-2 left-2 bg-red-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">
+              -{{ productForm.get('discount')?.value }}% OFF
+            </span>
+          </div>
+
+          <div class="p-4 space-y-2">
+            <span class="text-[10px] font-bold uppercase text-amber-400">
+              {{ productForm.get('brand')?.value || 'BRAND' }} • {{ productForm.get('category')?.value }}
+            </span>
+            <h4 class="text-sm font-bold truncate m-0 text-white">
+              {{ productForm.get('productName')?.value || 'Your Product Title Will Appear Here' }}
+            </h4>
+
+            <div class="flex items-baseline gap-2 pt-1">
+              <span class="text-lg font-black text-white">₹{{ calculatedSellingPrice | number }}</span>
+              <span class="text-xs text-slate-500 line-through">₹{{ productForm.get('mrp')?.value | number }}</span>
+            </div>
+
+            <div class="pt-2 flex items-center justify-between text-[11px] text-slate-400 border-t border-slate-800">
+              <span class="text-emerald-400 font-semibold">⚡ Free 1-Day Delivery</span>
+              <span class="text-slate-400 font-bold">Stock: {{ productForm.get('stock')?.value }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 p-3.5 rounded-2xl bg-slate-950/60 border border-slate-800 text-xs text-slate-400 space-y-1">
+          <p class="font-bold text-white m-0">⚡ Immediate Visibility:</p>
+          <p class="m-0 text-[11px]">Saving this product makes it immediately browsable, searchable, and purchasable in both customer storefront and checkout!</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

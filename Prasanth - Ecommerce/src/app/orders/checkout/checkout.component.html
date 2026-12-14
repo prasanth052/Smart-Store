@@ -1,0 +1,674 @@
+<div class="bg-gray-50/70 dark:bg-slate-950 min-h-screen p-4 sm:p-8 font-sans transition-colors">
+  <div class="max-w-6xl mx-auto">
+
+    <!-- ================= CHECKOUT HEADER ================= -->
+    <div class="flex items-center justify-between pb-4 mb-6 border-b border-gray-200/70 dark:border-slate-800">
+      <div class="flex items-center gap-3">
+        <a routerLink="/" class="flex items-center gap-2 text-decoration-none">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center font-bold text-white shadow-md">
+            <i class="fa-solid fa-bag-shopping text-sm"></i>
+          </div>
+          <span class="text-xl font-black text-gray-900 dark:text-white">
+            Smart<span class="text-amber-500">Store</span>
+          </span>
+        </a>
+        <span class="text-gray-300 dark:text-slate-700">|</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
+          <i class="fa-solid fa-lock text-emerald-500"></i> 100% Secure 256-Bit SSL Checkout
+        </span>
+      </div>
+
+      <div class="hidden sm:flex items-center gap-4 text-xs font-bold text-gray-500">
+        <span [ngClass]="currentStep >= 1 ? 'text-amber-500' : ''">1. Address</span>
+        <span>→</span>
+        <span [ngClass]="currentStep >= 2 ? 'text-amber-500' : ''">2. Order Review</span>
+        <span>→</span>
+        <span [ngClass]="currentStep >= 3 ? 'text-amber-500' : ''">3. Payment</span>
+      </div>
+    </div>
+
+    <!-- ================= MAIN LAYOUT ================= -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <!-- LEFT COLUMN : 3 STEPS (8 cols) -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- ===== STEP 1 : DELIVERY ADDRESS ===== -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-gray-200/70 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-gray-100 dark:border-slate-800">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-full bg-slate-900 dark:bg-amber-400 text-white dark:text-slate-950 font-black text-xs flex items-center justify-center">
+                1
+              </span>
+              <h2 class="text-base font-black text-gray-900 dark:text-white m-0 uppercase tracking-wider">
+                Delivery Address
+              </h2>
+            </div>
+            <button
+              *ngIf="currentStep !== 1"
+              type="button"
+              (click)="currentStep = 1"
+              class="text-xs font-bold text-amber-500 hover:underline uppercase"
+            >
+              Change
+            </button>
+          </div>
+
+          <!-- Step 1 Summary when collapsed -->
+          <div *ngIf="currentStep > 1 && selectedAddress" class="text-xs text-gray-700 dark:text-gray-300 space-y-1">
+            <p class="font-bold text-gray-900 dark:text-white m-0">
+              {{ selectedAddress.fullName }} • {{ selectedAddress.phone }}
+            </p>
+            <p class="text-gray-500 dark:text-gray-400 m-0">
+              {{ selectedAddress.address }}, {{ selectedAddress.locality }}, {{ selectedAddress.city }} - {{ selectedAddress.pincode }}
+            </p>
+          </div>
+
+          <!-- Step 1 Expanded Content -->
+          <div *ngIf="currentStep === 1" class="space-y-4">
+            <div
+              *ngFor="let addr of addresses"
+              (click)="selectAddress(addr)"
+              class="p-4 rounded-2xl border transition cursor-pointer"
+              [ngClass]="selectedAddress?.id === addr.id ? 'border-amber-400 bg-amber-50/30 dark:bg-slate-800/60 ring-2 ring-amber-400/30' : 'border-gray-200 dark:border-slate-800 hover:border-gray-300'"
+            >
+              <div class="flex items-start gap-3">
+                <input
+                  type="radio"
+                  name="checkoutAddr"
+                  [checked]="selectedAddress?.id === addr.id"
+                  class="mt-1 w-4 h-4 text-amber-500 focus:ring-amber-400"
+                />
+                <div class="space-y-1 flex-1">
+                  <div class="flex items-center gap-2">
+                    <strong class="text-sm text-gray-900 dark:text-white">{{ addr.fullName }}</strong>
+                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.2 rounded bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300">
+                      {{ addr.type }}
+                    </span>
+                    <span class="text-xs font-bold text-gray-700 dark:text-gray-300 ml-2">{{ addr.phone }}</span>
+                  </div>
+                  <p class="text-xs text-gray-600 dark:text-gray-300 m-0">
+                    {{ addr.address }}, {{ addr.locality }}, {{ addr.city }}, {{ addr.state }} - <strong>{{ addr.pincode }}</strong>
+                  </p>
+
+                  <div *ngIf="selectedAddress?.id === addr.id" class="pt-2">
+                    <button
+                      type="button"
+                      (click)="currentStep = 2"
+                      class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs px-6 py-2.5 rounded-xl shadow transition active:scale-95 flex items-center gap-2"
+                    >
+                      <span>DELIVER TO THIS ADDRESS</span>
+                      <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Add New Address Toggle -->
+            <button
+              type="button"
+              (click)="isAddingNewAddress = !isAddingNewAddress"
+              class="text-xs font-bold text-amber-500 hover:underline flex items-center gap-1.5 pt-2"
+            >
+              <i class="fa-solid fa-plus text-[10px]"></i>
+              <span>+ Add a different delivery address</span>
+            </button>
+
+            <!-- Quick Address Form if toggled -->
+            <div *ngIf="isAddingNewAddress" class="p-4 rounded-2xl bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 space-y-3 animate-fadeIn">
+              <h4 class="text-xs font-bold uppercase text-gray-900 dark:text-white m-0">New Delivery Address</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  [(ngModel)]="newAddressModel.fullName"
+                  placeholder="Full Name *"
+                  class="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 text-gray-900 dark:text-white"
+                />
+                <input
+                  type="tel"
+                  [(ngModel)]="newAddressModel.phone"
+                  maxlength="10"
+                  placeholder="10-digit Phone *"
+                  class="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 text-gray-900 dark:text-white"
+                />
+                <input
+                  type="text"
+                  [(ngModel)]="newAddressModel.pincode"
+                  maxlength="6"
+                  placeholder="Pincode *"
+                  class="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 text-gray-900 dark:text-white"
+                />
+                <input
+                  type="text"
+                  [(ngModel)]="newAddressModel.locality"
+                  placeholder="Locality / Area *"
+                  class="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 text-gray-900 dark:text-white"
+                />
+              </div>
+              <input
+                type="text"
+                [(ngModel)]="newAddressModel.address"
+                placeholder="House no., Building, Street Address *"
+                class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 text-gray-900 dark:text-white"
+              />
+              <button
+                type="button"
+                (click)="saveQuickAddress()"
+                class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold px-5 py-2 rounded-xl text-xs transition"
+              >
+                Save & Use This Address
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== STEP 2 : ORDER REVIEW & DELIVERY SPEED ===== -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-gray-200/70 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-gray-100 dark:border-slate-800">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-full font-black text-xs flex items-center justify-center" [ngClass]="currentStep >= 2 ? 'bg-slate-900 dark:bg-amber-400 text-white dark:text-slate-950' : 'bg-gray-200 dark:bg-slate-800 text-gray-500'">
+                2
+              </span>
+              <h2 class="text-base font-black text-gray-900 dark:text-white m-0 uppercase tracking-wider">
+                Order Items & Delivery Speed
+              </h2>
+            </div>
+            <button
+              *ngIf="currentStep > 2"
+              type="button"
+              (click)="currentStep = 2"
+              class="text-xs font-bold text-amber-500 hover:underline uppercase"
+            >
+              Review
+            </button>
+          </div>
+
+          <!-- Step 2 Summary when collapsed -->
+          <div *ngIf="currentStep > 2" class="text-xs text-gray-500 dark:text-gray-400 flex items-center justify-between">
+            <span>{{ totalItems }} Item(s) • {{ selectedDeliverySpeed === 'same-day' ? 'Same-Day Express' : 'SmartStore Plus 1-Day' }}</span>
+            <span class="font-bold text-gray-900 dark:text-white">₹{{ itemsTotal | number : "1.0-0" }}</span>
+          </div>
+
+          <!-- Step 2 Expanded Content -->
+          <div *ngIf="currentStep === 2" class="space-y-4">
+
+            <!-- Delivery Speed Selector -->
+            <div class="p-4 rounded-2xl bg-amber-50/50 dark:bg-slate-800/60 border border-amber-200/60 dark:border-slate-700 space-y-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                Choose Delivery Speed:
+              </span>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <label
+                  (click)="setDeliverySpeed('express')"
+                  class="p-3 rounded-xl border flex flex-col cursor-pointer transition"
+                  [ngClass]="selectedDeliverySpeed === 'express' ? 'border-amber-400 bg-white dark:bg-slate-900 shadow-sm' : 'border-gray-200 dark:border-slate-700 bg-white/60 dark:bg-slate-900/60'"
+                >
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-900 dark:text-white">⚡ Plus 1-Day</span>
+                    <span class="text-xs font-black text-emerald-600">FREE</span>
+                  </div>
+                  <span class="text-[11px] text-gray-500 mt-1">Guaranteed by Tomorrow 11 AM</span>
+                </label>
+
+                <label
+                  (click)="setDeliverySpeed('same-day')"
+                  class="p-3 rounded-xl border flex flex-col cursor-pointer transition"
+                  [ngClass]="selectedDeliverySpeed === 'same-day' ? 'border-amber-400 bg-white dark:bg-slate-900 shadow-sm' : 'border-gray-200 dark:border-slate-700 bg-white/60 dark:bg-slate-900/60'"
+                >
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-900 dark:text-white">🚀 2-Hour Express</span>
+                    <span class="text-xs font-black text-amber-600">₹49</span>
+                  </div>
+                  <span class="text-[11px] text-gray-500 mt-1">Delivery Today Evening</span>
+                </label>
+
+                <label
+                  (click)="setDeliverySpeed('standard')"
+                  class="p-3 rounded-xl border flex flex-col cursor-pointer transition"
+                  [ngClass]="selectedDeliverySpeed === 'standard' ? 'border-amber-400 bg-white dark:bg-slate-900 shadow-sm' : 'border-gray-200 dark:border-slate-700 bg-white/60 dark:bg-slate-900/60'"
+                >
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-900 dark:text-white">📦 Standard</span>
+                    <span class="text-xs font-black text-emerald-600">FREE</span>
+                  </div>
+                  <span class="text-[11px] text-gray-500 mt-1">Delivery in 2-3 Days</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Items List -->
+            <div class="space-y-3">
+              <div
+                *ngFor="let item of checkoutItems"
+                class="flex items-center gap-4 p-3 rounded-2xl bg-gray-50 dark:bg-slate-800/40 border border-gray-100 dark:border-slate-800"
+              >
+                <img
+                  [src]="item.images?.[0] || item.image"
+                  [alt]="item.productName"
+                  class="w-16 h-16 object-contain rounded-xl bg-white dark:bg-slate-800 p-1 flex-shrink-0"
+                />
+                <div class="flex-1 min-w-0">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-amber-500">{{ item.brand }}</span>
+                  <h4 class="text-xs sm:text-sm font-bold text-gray-900 dark:text-white truncate m-0">
+                    {{ item.productName }}
+                  </h4>
+                  <div class="flex items-center gap-3 mt-1 text-xs">
+                    <span class="font-black text-gray-900 dark:text-white">₹{{ (item.finalPrice || item.basePrice) | number : "1.0-0" }}</span>
+                    <span class="text-gray-400">Qty: {{ item.quantity || 1 }}</span>
+                    <span class="text-emerald-600 font-semibold text-[11px] ml-auto">Verified Authentic</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              (click)="currentStep = 3"
+              class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs px-6 py-2.5 rounded-xl shadow transition active:scale-95 flex items-center gap-2 mt-4"
+            >
+              <span>CONTINUE TO PAYMENT</span>
+              <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== STEP 3 : COMPLETE PAYMENT SECTION ===== -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-gray-200/70 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center gap-3 pb-3 mb-4 border-b border-gray-100 dark:border-slate-800">
+            <span class="w-7 h-7 rounded-full font-black text-xs flex items-center justify-center" [ngClass]="currentStep === 3 ? 'bg-slate-900 dark:bg-amber-400 text-white dark:text-slate-950' : 'bg-gray-200 dark:bg-slate-800 text-gray-500'">
+              3
+            </span>
+            <div>
+              <h2 class="text-base font-black text-gray-900 dark:text-white m-0 uppercase tracking-wider">
+                Select Payment Method
+              </h2>
+              <span class="text-[11px] text-gray-400">All transactions are encrypted with 256-bit bank grade security</span>
+            </div>
+          </div>
+
+          <div *ngIf="currentStep === 3" class="space-y-4">
+
+            <!-- Payment Methods List -->
+
+            <!-- 1. UPI Payment (Flagship 2026 Instant) -->
+            <div
+              (click)="selectedPaymentMethod = 'upi'"
+              class="p-4 rounded-2xl border transition cursor-pointer"
+              [ngClass]="selectedPaymentMethod === 'upi' ? 'border-amber-400 bg-amber-50/20 dark:bg-slate-800/80 ring-2 ring-amber-400/30' : 'border-gray-200 dark:border-slate-800'"
+            >
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <input
+                    type="radio"
+                    name="payMethod"
+                    [checked]="selectedPaymentMethod === 'upi'"
+                    class="w-4 h-4 text-amber-500 focus:ring-amber-400"
+                  />
+                  <div>
+                    <strong class="text-sm text-gray-900 dark:text-white flex items-center gap-2">
+                      <span>UPI (Google Pay, PhonePe, Paytm, QR)</span>
+                      <span class="bg-emerald-100 text-emerald-800 text-[9px] font-black uppercase px-2 py-0.2 rounded-full">FASTEST</span>
+                    </strong>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 m-0">Zero processing fee • Instant bank confirmation</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 text-xl text-amber-500">
+                  <i class="fa-brands fa-google-pay"></i>
+                  <i class="fa-solid fa-qrcode"></i>
+                </div>
+              </div>
+
+              <!-- UPI Options (when selected) -->
+              <div *ngIf="selectedPaymentMethod === 'upi'" class="mt-4 pt-3 border-t border-gray-100 dark:border-slate-700/60 space-y-3">
+                <div class="flex gap-2">
+                  <button
+                    type="button"
+                    (click)="upiMethod = 'apps'"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold transition"
+                    [ngClass]="upiMethod === 'apps' ? 'bg-amber-400 text-slate-950' : 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-gray-300'"
+                  >
+                    UPI Apps
+                  </button>
+                  <button
+                    type="button"
+                    (click)="upiMethod = 'id'"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold transition"
+                    [ngClass]="upiMethod === 'id' ? 'bg-amber-400 text-slate-950' : 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-gray-300'"
+                  >
+                    Enter UPI ID
+                  </button>
+                  <button
+                    type="button"
+                    (click)="upiMethod = 'qr'"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold transition"
+                    [ngClass]="upiMethod === 'qr' ? 'bg-amber-400 text-slate-950' : 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-gray-300'"
+                  >
+                    Scan QR Code
+                  </button>
+                </div>
+
+                <!-- Apps -->
+                <div *ngIf="upiMethod === 'apps'" class="grid grid-cols-3 gap-2">
+                  <button
+                    *ngFor="let app of ['Google Pay', 'PhonePe', 'Paytm']"
+                    type="button"
+                    (click)="selectedUpiApp = app"
+                    class="py-2.5 px-3 rounded-xl border text-xs font-bold text-center transition flex items-center justify-center gap-1.5"
+                    [ngClass]="selectedUpiApp === app ? 'border-amber-400 bg-white dark:bg-slate-900 text-amber-600 shadow-sm' : 'border-gray-200 dark:border-slate-700 text-gray-700 dark:text-gray-300'"
+                  >
+                    <i class="fa-solid fa-mobile-screen-button text-xs"></i>
+                    <span>{{ app }}</span>
+                  </button>
+                </div>
+
+                <!-- UPI ID -->
+                <div *ngIf="upiMethod === 'id'" class="flex gap-2">
+                  <input
+                    type="text"
+                    [(ngModel)]="upiId"
+                    placeholder="e.g. prasanth@okhdfcbank"
+                    class="flex-1 px-3.5 py-2 rounded-xl text-xs border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-gray-900 dark:text-white"
+                  />
+                  <button
+                    type="button"
+                    (click)="verifyUpi()"
+                    class="bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs px-4 py-2 rounded-xl transition"
+                  >
+                    Verify
+                  </button>
+                </div>
+
+                <!-- QR Code -->
+                <div *ngIf="upiMethod === 'qr'" class="p-3 bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-slate-700 text-center space-y-2">
+                  <div class="w-32 h-32 mx-auto bg-gray-100 dark:bg-slate-800 rounded-xl flex items-center justify-center text-4xl text-slate-800 dark:text-white">
+                    <i class="fa-solid fa-qrcode"></i>
+                  </div>
+                  <p class="text-[11px] text-gray-500 m-0">Scan and pay using any UPI App (GPay, PhonePe, Paytm)</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Credit / Debit Cards -->
+            <div
+              (click)="selectedPaymentMethod = 'card'"
+              class="p-4 rounded-2xl border transition cursor-pointer"
+              [ngClass]="selectedPaymentMethod === 'card' ? 'border-amber-400 bg-amber-50/20 dark:bg-slate-800/80 ring-2 ring-amber-400/30' : 'border-gray-200 dark:border-slate-800'"
+            >
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <input
+                    type="radio"
+                    name="payMethod"
+                    [checked]="selectedPaymentMethod === 'card'"
+                    class="w-4 h-4 text-amber-500 focus:ring-amber-400"
+                  />
+                  <div>
+                    <strong class="text-sm text-gray-900 dark:text-white">Credit / Debit / ATM Card</strong>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 m-0">All Indian & International cards accepted</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 text-gray-400 text-lg">
+                  <i class="fa-brands fa-cc-visa text-blue-500"></i>
+                  <i class="fa-brands fa-cc-mastercard text-amber-500"></i>
+                  <span class="text-xs font-bold text-gray-600 dark:text-gray-300">RuPay</span>
+                </div>
+              </div>
+
+              <!-- Card Inputs (when selected) -->
+              <div *ngIf="selectedPaymentMethod === 'card'" class="mt-4 pt-3 border-t border-gray-100 dark:border-slate-700/60 space-y-3">
+                <div>
+                  <label class="block text-[11px] font-bold uppercase text-gray-600 dark:text-gray-400 mb-1">Card Number</label>
+                  <input
+                    type="text"
+                    [(ngModel)]="cardDetails.number"
+                    maxlength="19"
+                    class="w-full px-3.5 py-2 rounded-xl text-xs font-mono font-bold border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-gray-900 dark:text-white"
+                  />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-bold uppercase text-gray-600 dark:text-gray-400 mb-1">Valid Thru (MM/YY)</label>
+                    <input
+                      type="text"
+                      [(ngModel)]="cardDetails.expiry"
+                      maxlength="5"
+                      class="w-full px-3.5 py-2 rounded-xl text-xs font-mono border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-gray-900 dark:text-white"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold uppercase text-gray-600 dark:text-gray-400 mb-1">CVV</label>
+                    <input
+                      type="password"
+                      [(ngModel)]="cardDetails.cvv"
+                      maxlength="3"
+                      class="w-full px-3.5 py-2 rounded-xl text-xs font-mono border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-gray-900 dark:text-white"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Net Banking -->
+            <div
+              (click)="selectedPaymentMethod = 'netbanking'"
+              class="p-4 rounded-2xl border transition cursor-pointer"
+              [ngClass]="selectedPaymentMethod === 'netbanking' ? 'border-amber-400 bg-amber-50/20 dark:bg-slate-800/80 ring-2 ring-amber-400/30' : 'border-gray-200 dark:border-slate-800'"
+            >
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <input
+                    type="radio"
+                    name="payMethod"
+                    [checked]="selectedPaymentMethod === 'netbanking'"
+                    class="w-4 h-4 text-amber-500 focus:ring-amber-400"
+                  />
+                  <div>
+                    <strong class="text-sm text-gray-900 dark:text-white">Net Banking</strong>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 m-0">Direct netbanking with 50+ Indian banks</p>
+                  </div>
+                </div>
+                <i class="fa-solid fa-building-columns text-gray-400"></i>
+              </div>
+
+              <div *ngIf="selectedPaymentMethod === 'netbanking'" class="mt-4 pt-3 border-t border-gray-100 dark:border-slate-700/60 grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <button
+                  *ngFor="let bank of popularBanks"
+                  type="button"
+                  (click)="selectedBank = bank"
+                  class="p-2 rounded-xl border text-xs font-semibold text-center transition"
+                  [ngClass]="selectedBank === bank ? 'border-amber-400 bg-white dark:bg-slate-900 text-amber-600 shadow-sm' : 'border-gray-200 dark:border-slate-700 text-gray-700 dark:text-gray-300'"
+                >
+                  {{ bank }}
+                </button>
+              </div>
+            </div>
+
+            <!-- 4. Cash on Delivery (COD) -->
+            <div
+              (click)="selectedPaymentMethod = 'cod'"
+              class="p-4 rounded-2xl border transition cursor-pointer"
+              [ngClass]="selectedPaymentMethod === 'cod' ? 'border-amber-400 bg-amber-50/20 dark:bg-slate-800/80 ring-2 ring-amber-400/30' : 'border-gray-200 dark:border-slate-800'"
+            >
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <input
+                    type="radio"
+                    name="payMethod"
+                    [checked]="selectedPaymentMethod === 'cod'"
+                    class="w-4 h-4 text-amber-500 focus:ring-amber-400"
+                  />
+                  <div>
+                    <strong class="text-sm text-gray-900 dark:text-white">Cash on Delivery (Cash / UPI at doorstep)</strong>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 m-0">Pay via cash or UPI QR when your order arrives</p>
+                  </div>
+                </div>
+                <i class="fa-solid fa-money-bill-wave text-emerald-500 text-lg"></i>
+              </div>
+
+              <!-- COD Captcha (when selected) -->
+              <div *ngIf="selectedPaymentMethod === 'cod'" class="mt-4 pt-3 border-t border-gray-100 dark:border-slate-700/60 space-y-2">
+                <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">
+                  Enter Anti-Bot Verification Code:
+                </label>
+                <div class="flex items-center gap-3">
+                  <span class="px-4 py-2 bg-slate-900 text-amber-400 font-mono font-black text-base tracking-widest rounded-xl select-none">
+                    {{ codCaptcha }}
+                  </span>
+                  <button type="button" (click)="generateNewCodCaptcha()" class="text-xs text-gray-400 hover:text-amber-500">
+                    <i class="fa-solid fa-rotate-right"></i> Refresh
+                  </button>
+                  <input
+                    type="text"
+                    maxlength="4"
+                    [(ngModel)]="enteredCodCaptcha"
+                    placeholder="Enter code"
+                    class="w-32 px-3 py-2 rounded-xl text-xs font-mono font-bold border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-gray-900 dark:text-white"
+                  />
+                </div>
+                <p *ngIf="codError" class="text-xs text-red-500 font-semibold m-0">{{ codError }}</p>
+              </div>
+            </div>
+
+            <!-- 5. SmartStore Pay Later / EMI -->
+            <div
+              (click)="selectedPaymentMethod = 'emi'"
+              class="p-4 rounded-2xl border transition cursor-pointer"
+              [ngClass]="selectedPaymentMethod === 'emi' ? 'border-amber-400 bg-amber-50/20 dark:bg-slate-800/80 ring-2 ring-amber-400/30' : 'border-gray-200 dark:border-slate-800'"
+            >
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <input
+                    type="radio"
+                    name="payMethod"
+                    [checked]="selectedPaymentMethod === 'emi'"
+                    class="w-4 h-4 text-amber-500 focus:ring-amber-400"
+                  />
+                  <div>
+                    <strong class="text-sm text-gray-900 dark:text-white">SmartStore Pay Later (0% Interest for 30 Days)</strong>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 m-0">Pre-approved credit limit: ₹50,000 available</p>
+                  </div>
+                </div>
+                <span class="text-xs font-black text-amber-500 bg-amber-50 dark:bg-slate-800 px-2 py-0.5 rounded">0% EMI</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN : PRICE SUMMARY & PLACE ORDER (4 cols) -->
+      <div class="lg:col-span-4 space-y-6">
+
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-gray-200/70 dark:border-slate-800 shadow-sm sticky top-24 space-y-4">
+          <h3 class="text-base font-black text-gray-900 dark:text-white m-0 pb-3 border-b border-gray-100 dark:border-slate-800">
+            Price Details
+          </h3>
+
+          <!-- Coupon Input -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-500">Apply Coupon / Promo Code</label>
+            <div class="flex gap-2">
+              <input
+                type="text"
+                [(ngModel)]="enteredCoupon"
+                placeholder="e.g. SMART2026"
+                [disabled]="couponApplied"
+                class="flex-1 px-3 py-2 rounded-xl text-xs font-bold uppercase border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+              />
+              <button
+                *ngIf="!couponApplied"
+                type="button"
+                (click)="applyCoupon()"
+                class="bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs px-4 py-2 rounded-xl transition"
+              >
+                Apply
+              </button>
+              <button
+                *ngIf="couponApplied"
+                type="button"
+                (click)="removeCoupon()"
+                class="bg-red-500 hover:bg-red-600 text-white font-bold text-xs px-3 py-2 rounded-xl transition"
+              >
+                Remove
+              </button>
+            </div>
+            <p *ngIf="couponMessage" class="text-xs font-semibold m-0" [ngClass]="couponApplied ? 'text-emerald-600' : 'text-red-500'">
+              {{ couponMessage }}
+            </p>
+          </div>
+
+          <!-- Breakdown -->
+          <div class="space-y-2.5 text-xs text-gray-600 dark:text-gray-300 pt-2 border-t border-gray-100 dark:border-slate-800">
+            <div class="flex justify-between">
+              <span>Price ({{ totalItems }} items)</span>
+              <span class="font-bold text-gray-900 dark:text-white">₹{{ itemsTotal | number : "1.0-0" }}</span>
+            </div>
+
+            <div class="flex justify-between">
+              <span>Delivery Charges</span>
+              <span class="font-bold text-emerald-600 uppercase">{{ deliveryFee === 0 ? 'FREE' : '₹' + deliveryFee }}</span>
+            </div>
+
+            <div class="flex justify-between text-emerald-600 font-bold">
+              <span>Instant Bank Cashback</span>
+              <span>-₹{{ cashbackDiscount | number : "1.0-0" }}</span>
+            </div>
+
+            <div *ngIf="couponDiscount > 0" class="flex justify-between text-emerald-600 font-bold">
+              <span>Coupon Discount (SMART2026)</span>
+              <span>-₹{{ couponDiscount | number : "1.0-0" }}</span>
+            </div>
+
+            <div class="border-t border-gray-100 dark:border-slate-800 pt-3 flex justify-between text-base font-black text-gray-900 dark:text-white">
+              <span>Total Payable</span>
+              <span class="text-xl text-amber-500">₹{{ grandTotal | number : "1.0-0" }}</span>
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 text-xs font-bold text-center">
+            You will save ₹{{ (cashbackDiscount + couponDiscount) | number : "1.0-0" }} on this order!
+          </div>
+
+          <!-- Final CTA: PLACE ORDER -->
+          <button
+            type="button"
+            (click)="placeOrder()"
+            class="w-full bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-black py-3.5 rounded-2xl text-sm shadow-lg hover:shadow-xl transition active:scale-95 flex items-center justify-center gap-2"
+          >
+            <i class="fa-solid fa-lock text-xs"></i>
+            <span>CONFIRM & PLACE ORDER</span>
+          </button>
+
+          <p class="text-[11px] text-gray-400 text-center m-0">
+            By placing your order, you agree to SmartStore's Conditions of Use and Sale.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= PAYMENT PROCESSING OVERLAY ================= -->
+<div
+  *ngIf="isProcessingPayment"
+  class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
+>
+  <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-8 text-center space-y-4 shadow-2xl border border-gray-100 dark:border-slate-800">
+    <div class="w-16 h-16 mx-auto rounded-full border-4 border-amber-400 border-t-transparent animate-spin"></div>
+    <h3 class="text-lg font-black text-gray-900 dark:text-white m-0">
+      Processing Payment Securely
+    </h3>
+    <p class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+      {{ processingMessage }}
+    </p>
+    <div class="pt-2 flex items-center justify-center gap-2 text-xs text-gray-400 font-semibold">
+      <i class="fa-solid fa-shield-halved text-emerald-500"></i>
+      <span>Do not press Back or Refresh</span>
+    </div>
+  </div>
+</div>
