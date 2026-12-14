@@ -19,6 +19,7 @@ import {
   HTTP_INTERCEPTORS,
   provideHttpClient,
   withFetch,
+  withInterceptorsFromDi,
 } from '@angular/common/http';
 import { DemoComponent } from './demo/demo.component';
 import { NgxSpinnerModule } from 'ngx-spinner';
@@ -51,8 +52,10 @@ import { MatFormFieldModule, MatLabel } from '@angular/material/form-field';
     provideClientHydration(),
     provideAnimationsAsync(),
     provideNativeDateAdapter(),
-    provideHttpClient(),
-    provideHttpClient(withFetch()),
+    // withInterceptorsFromDi() is what makes the HTTP_INTERCEPTORS below
+    // run at all. Without it the class interceptor was registered but never
+    // called, so the spinner never showed and no auth header was attached.
+    provideHttpClient(withFetch(), withInterceptorsFromDi()),
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpinterceptorService,

@@ -3,9 +3,12 @@ const router = express.Router();
 const Product = require("../../models/products"); // your Mongoose model
 const extractDescriptions = require('../../Function/extractError');
 const ProductSpecSchema = require('../../models/ProductSpecSchema'); // your Mongoose schema
+const { requireAuth, requireAdmin } = require('../../middleware/auth');
 
 
-router.post("/", async (req, res) => {
+// Reads stay public so the storefront works for signed-out shoppers;
+// every write needs an admin token.
+router.post("/", requireAuth, requireAdmin, async (req, res) => {
   try {
     const {
       productName, description, category, brand, basePrice, FullDesc, discount, stock,
@@ -151,7 +154,7 @@ router.get("/ProductAddSchema", (req, res) => {
 });
 
 
-router.post("/updateproduct", async (req, res) => {
+router.post("/updateproduct", requireAuth, requireAdmin, async (req, res) => {
   try {
     const { id, ...updateData } = req.body;
     if (!id) {
@@ -190,7 +193,7 @@ router.post("/updateproduct", async (req, res) => {
   }
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
   try {
     const deleted = await Product.findByIdAndDelete(req.params.id);
     if (!deleted) {

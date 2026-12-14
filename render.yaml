@@ -16,5 +16,7 @@ services:
         value: 20
       - key: MONGO_URI
         sync: false   # set this in the Render dashboard; never commit it
+      - key: JWT_SECRET
+        sync: false   # long random value; the API refuses to start without it
       - key: CORS_ORIGIN
         sync: false   # e.g. https://your-frontend.vercel.app

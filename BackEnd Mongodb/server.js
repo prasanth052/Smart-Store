@@ -27,6 +27,13 @@ if (!process.env.MONGO_URI) {
     process.exit(1);
 }
 
+// Without this every token would verify against an empty secret, so refuse to
+// start rather than run with authentication that cannot be trusted.
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+    console.error('❌ JWT_SECRET is missing or shorter than 32 characters - set a long random value');
+    process.exit(1);
+}
+
 mongoose.connect(process.env.MONGO_URI)
     .then(() => console.log('✅ MongoDB Connected'))
     .catch((err) => console.error('❌ MongoDB Connection Error:', err));

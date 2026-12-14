@@ -45,8 +45,13 @@ runs inside that subfolder.
 1. [dashboard.render.com](https://dashboard.render.com) → **New +** →
    **Blueprint** → connect `prasanth052/Smart-Store`.
 2. Render reads `render.yaml` and creates the `smart-store-api` web service.
-3. Set the two secrets it asks for (they are deliberately not in the repo):
+3. Set the secrets it asks for (they are deliberately not in the repo):
    - `MONGO_URI` — the Atlas connection string
+   - `JWT_SECRET` — a long random value used to sign login tokens. The API
+     refuses to start without one of at least 32 characters. Generate with
+     `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`,
+     use a different value per environment, and note that changing it signs
+     everyone out.
    - `CORS_ORIGIN` — the frontend origin, e.g. `https://smart-store.vercel.app`
      (comma-separate multiple origins; leave empty to allow any)
 4. Deploy, then confirm:
@@ -126,6 +131,22 @@ cd "Prasanth - Ecommerce" && npm install && npm start
 `ng serve` swaps in `environment.development.ts`, which points at
 `http://localhost:5050/api`. Copy `BackEnd Mongodb/.env.example` to `.env` and
 fill in `MONGO_URI` first.
+
+## Administrator accounts
+
+Writing to the API needs an admin token. Signing up through the API always
+creates a customer, so the first admin is made from the command line:
+
+```bash
+ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='a long passphrase' node create-admin.js
+```
+
+Run it from `BackEnd Mongodb` with `MONGO_URI` set. The same command promotes
+an existing user and resets their password.
+
+Reads (`GET /api/products`) stay public so the storefront works signed out.
+Create, update and delete require a bearer token belonging to an admin, and
+`GET /api/users` is admin-only.
 
 ## Repository history
 

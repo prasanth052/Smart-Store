@@ -11,6 +11,10 @@ import { AuthService } from '../../core/auth.service';
 })
 export class LoginComponent implements OnInit {
   loginform!: FormGroup;
+  loginVaildbtn = false;
+  submitting = false;
+  errorMessage = '';
+
   private returnUrl: string | null = null;
 
   constructor(
@@ -21,32 +25,40 @@ export class LoginComponent implements OnInit {
     private dialog: MatDialog
   ) {
     this.loginform = this.fb.group({
-      username: ['admin', [Validators.required]],
-      // password: ['admin', [Validators.required, Validators.minLength(8)]],
-      password: ['admin', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', Validators.required],
     });
   }
+
   ngOnInit(): void {
-    // This used to throw 'Method not implemented.' on every load, which broke
-    // the login page outright.
+    // This used to throw 'Method not implemented.', which broke the page.
     this.returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
   }
-  loginVaildbtn = false;
+
   login() {
     this.loginVaildbtn = true;
-    if (this.loginform.invalid) return this.loginform.markAsTouched();
-    let user = this.loginform.get('username')?.value;
-    let password = this.loginform.get('password')?.value;
-    
-    // The credentials are still compared here in the browser; moving that
-    // check to the server is what would make this a real sign-in.
-    const isAdmin = user == 'admin' && password == 'admin';
-    this.auth.startSession(user, isAdmin ? 'admin' : 'customer');
+    this.errorMessage = '';
+    if (this.loginform.invalid) return this.loginform.markAllAsTouched();
 
-    if (this.returnUrl) {
-      this.router.navigateByUrl(this.returnUrl);
-    } else {
-      this.router.navigate([isAdmin ? '/admin' : '/products']);
-    }
+    const { email, password } = this.loginform.value;
+    this.submitting = true;
+
+    // The server checks the credentials and decides the role; the browser is
+    // only told the outcome.
+    this.auth.login(email, password).subscribe({
+      next: (session) => {
+        this.submitting = false;
+        if (this.returnUrl) {
+          this.router.navigateByUrl(this.returnUrl);
+        } else {
+          this.router.navigate([session.user.role === 'admin' ? '/admin' : '/products']);
+        }
+      },
+      error: (err) => {
+        this.submitting = false;
+        this.errorMessage =
+          err?.error?.error || err?.error?.message || 'Could not sign in. Please try again.';
+      },
+    });
   }
 }

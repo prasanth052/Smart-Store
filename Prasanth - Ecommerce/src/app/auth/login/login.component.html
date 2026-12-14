@@ -2,20 +2,20 @@
     <div class="login">
         <h1 class="heading">Hello, friend!</h1>
         <form [formGroup]="loginform">
-            <!-- Username -->
+            <!-- Email -->
             <div class="text">
                 <div class="input-row">
                     <img src="https://i.postimg.cc/1zgS8WTF/user.png" alt="icon" height="20">
-                    <input type="text" placeholder="Name" formControlName="username">
+                    <input type="email" placeholder="Email" formControlName="email" autocomplete="username">
                 </div>
-                <div class="error-msg" *ngIf="loginVaildbtn && loginform.get('username')?.invalid">
-                    Name is required
+                <div class="error-msg" *ngIf="loginVaildbtn && loginform.get('email')?.invalid">
+                    A valid email address is required
                 </div>
             </div>
             <div class="text">
                 <div class="input-row">
                     <img src="https://i.postimg.cc/Nj5SDK4q/password.png" alt="icon" height="20">
-                    <input type="password" placeholder="Password" formControlName="password">
+                    <input type="password" placeholder="Password" formControlName="password" autocomplete="current-password">
                 </div>
                 <div class="error-msg" *ngIf="loginVaildbtn && loginform.get('password')?.value==''">
                     Password is required
@@ -26,7 +26,11 @@
             </div>
         </form>
 
-        <button type="submit" (click)="login()">Login</button>
+        <div class="error-msg" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+        <button type="submit" (click)="login()" [disabled]="submitting">
+            {{ submitting ? "Signing in…" : "Login" }}
+        </button>
         <p class="conditions mt-2">Don’t have an account? Please sign up.. <a class="cursor-pointer"
                 [routerLink]="['/auth/signp']">Sign up</a></p>
 
