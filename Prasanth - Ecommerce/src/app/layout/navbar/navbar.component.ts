@@ -36,14 +36,9 @@ export class NavbarComponent implements OnInit {
   isDarkMode: boolean = false;
 
   // Search categories
-  searchCategories: string[] = [
-    'All',
-    'Mobiles',
-    'Electronics',
-    'Fashion',
-    'Home & Kitchen',
-    'Audio'
-  ];
+  // Filled in by buildNavCategories() from the loaded catalogue, for the
+  // same reason as navCategories.
+  searchCategories: string[] = ['All'];
 
   // User Account Details Modal State
   showAccountModal: boolean = false;
@@ -262,6 +257,8 @@ export class NavbarComponent implements OnInit {
       ...derived,
       { name: 'SmartStore Plus', icon: '✨', isGold: true }
     ];
+
+    this.searchCategories = ['All', ...derived.map((c) => c.name)];
   }
 
   selectCategory(categoryName: string) {

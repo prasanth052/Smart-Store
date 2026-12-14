@@ -43,6 +43,11 @@ export class ProductsListComponent implements OnInit, OnDestroy, AfterViewInit {
   // Active category
   selectedCategory: string = '';
 
+  // Label and filter value for the mobile dock's one category shortcut,
+  // derived in processProducts() rather than hardcoded to a category the
+  // catalogue may not contain.
+  primaryCategory: string = '';
+
   // Quick View Modal
   quickViewProduct: any | null = null;
   loadingProductId: string | null = null;
@@ -228,8 +233,21 @@ export class ProductsListComponent implements OnInit, OnDestroy, AfterViewInit {
     this.allLoadedProducts = [...this.Products];
     this.displayedProducts = [...this.Products];
     this.totalProducts = this.Products.length;
+    this.primaryCategory = this.pickPrimaryCategory(this.Products);
     this.SharedService.setProducts(this.Products);
     this.isLoading = false;
+  }
+
+  /** The best-stocked category, used as the mobile dock's shortcut. */
+  private pickPrimaryCategory(products: any[]): string {
+    const counts = new Map<string, number>();
+    for (const product of products) {
+      const raw = (product.category || '').trim();
+      if (!raw) continue;
+      counts.set(raw, (counts.get(raw) || 0) + 1);
+    }
+    const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+    return top ? top[0].replace(/\b\w/g, (c) => c.toUpperCase()) : '';
   }
 
   // --- FILTER & SORT ACTIONS ---
