@@ -12,6 +12,17 @@ projects in subfolders:
 Both hosts build from this one repo and each is told which subfolder to use.
 Deploy the API first — the web app's API URL is baked in at build time.
 
+**Currently live:**
+
+| | URL |
+|---|---|
+| Web app | https://smart-store-steel.vercel.app |
+| API | https://smart-store-api-oz8b.onrender.com |
+
+`CORS_ORIGIN` on Render is set to the Vercel origin, so the API returns an
+`access-control-allow-origin` header only for that site. If the frontend URL
+changes, update it or the browser will block every API call.
+
 ---
 
 ## 1. MongoDB Atlas
