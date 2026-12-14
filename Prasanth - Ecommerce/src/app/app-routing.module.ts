@@ -4,6 +4,7 @@ import { RouterModule, Routes } from '@angular/router';
 
 
 import { LayoutComponent } from './layout/layout.component';
+import { AuthGuard } from './auth.guard';
 import { Sidebar } from 'primeng/sidebar';
 
 
@@ -41,6 +42,7 @@ const routes: Routes = [
       {
         path: 'admin',
         loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule),
+        canActivate: [AuthGuard],
         data: {userRole:'admin',hideNavbar: true ,secondnavbar: true }
       }
     ]

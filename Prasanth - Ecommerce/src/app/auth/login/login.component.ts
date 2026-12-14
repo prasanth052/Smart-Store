@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../../core/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -10,9 +11,13 @@ import { Router } from '@angular/router';
 })
 export class LoginComponent implements OnInit {
   loginform!: FormGroup;
+  private returnUrl: string | null = null;
+
   constructor(
     private fb: FormBuilder,
     private router: Router,
+    private route: ActivatedRoute,
+    private auth: AuthService,
     private dialog: MatDialog
   ) {
     this.loginform = this.fb.group({
@@ -22,7 +27,9 @@ export class LoginComponent implements OnInit {
     });
   }
   ngOnInit(): void {
-    throw new Error('Method not implemented.');
+    // This used to throw 'Method not implemented.' on every load, which broke
+    // the login page outright.
+    this.returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
   }
   loginVaildbtn = false;
   login() {
@@ -30,12 +37,16 @@ export class LoginComponent implements OnInit {
     if (this.loginform.invalid) return this.loginform.markAsTouched();
     let user = this.loginform.get('username')?.value;
     let password = this.loginform.get('password')?.value;
-    console.log(user,password);
     
-    if (user == 'admin' && password == 'admin') {
-       this.router.navigate(['/admin'])
-    }else{
-      this.router.navigate(['/products'])
+    // The credentials are still compared here in the browser; moving that
+    // check to the server is what would make this a real sign-in.
+    const isAdmin = user == 'admin' && password == 'admin';
+    this.auth.startSession(user, isAdmin ? 'admin' : 'customer');
+
+    if (this.returnUrl) {
+      this.router.navigateByUrl(this.returnUrl);
+    } else {
+      this.router.navigate([isAdmin ? '/admin' : '/products']);
     }
   }
 }
