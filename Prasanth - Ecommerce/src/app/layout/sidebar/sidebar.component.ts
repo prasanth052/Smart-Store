@@ -1,6 +1,7 @@
 import { SharedService } from './../../shared/services/shared.service';
 import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { ProductService } from '../../core/product.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -18,13 +19,11 @@ export class SidebarComponent implements OnInit {
   selectedRating: number = 0;
   isAssuredOnly: boolean = false;
 
-  categories = [
-    { name: 'All Categories', key: '' },
-    { name: 'Mobiles', key: 'Mobiles' },
-    { name: 'Electronics', key: 'Electronics' },
-    { name: 'Fashion', key: 'Fashion' },
-    { name: 'Home & Kitchen', key: 'Home & Kitchen' },
-    { name: 'Audio', key: 'Audio' }
+  // Rebuilt from the catalogue in buildCategories() for the same reason as
+  // the navbar tabs: a fixed list filters to nothing once it drifts from the
+  // categories the API actually returns.
+  categories: { name: string; key: string }[] = [
+    { name: 'All Categories', key: '' }
   ];
 
   discountOptions = [10, 25, 50, 70];
@@ -74,7 +73,8 @@ export class SidebarComponent implements OnInit {
 
   constructor(
     private SharedService: SharedService,
-    private router: Router
+    private router: Router,
+    private productService: ProductService
   ) {}
 
   ngOnInit(): void {
@@ -85,6 +85,29 @@ export class SidebarComponent implements OnInit {
     this.SharedService.selectedCategory$.subscribe((cat) => {
       this.activeCategory = cat || '';
     });
+
+    this.productService.products$.subscribe((list) => {
+      this.buildCategories(list || []);
+    });
+  }
+
+  private buildCategories(products: { category?: string }[]): void {
+    const seen = new Map<string, string>();
+    for (const product of products) {
+      const raw = (product.category || '').trim();
+      if (!raw) continue;
+      const key = raw.toLowerCase();
+      if (!seen.has(key)) seen.set(key, raw.replace(/\b\w/g, (c) => c.toUpperCase()));
+    }
+
+    if (seen.size === 0) return; // keep what is shown until products arrive
+
+    this.categories = [
+      { name: 'All Categories', key: '' },
+      ...[...seen.values()]
+        .sort((a, b) => a.localeCompare(b))
+        .map((label) => ({ name: label, key: label }))
+    ];
   }
 
   toggleSubmenu(menu: string) {

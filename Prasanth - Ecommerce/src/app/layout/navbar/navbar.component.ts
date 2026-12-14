@@ -5,6 +5,7 @@ import { filter } from 'rxjs';
 import { isPlatformBrowser } from '@angular/common';
 import { CartService } from '../../core/cart.service';
 import { AddressService } from '../../core/address.service';
+import { ProductService } from '../../core/product.service';
 
 @Component({
   selector: 'app-navbar',
@@ -70,14 +71,26 @@ export class NavbarComponent implements OnInit {
     'Levi\'s Jeans'
   ];
 
-  // Nav categories
-  navCategories = [
+  // Icons for the categories the catalogue is known to use. Anything new
+  // gets a neutral tag rather than being left without one.
+  private readonly categoryIcons: { [key: string]: string } = {
+    mobile: '📱',
+    mobiles: '📱',
+    laptop: '💻',
+    electronics: '💻',
+    clothes: '👗',
+    fashion: '👗',
+    shoes: '👟',
+    audio: '🎧',
+    'home & kitchen': '🏠'
+  };
+
+  // Built from the loaded catalogue in buildNavCategories() so the tabs always
+  // match the categories the API actually returns — a hardcoded list silently
+  // filters to nothing whenever the two drift apart. "Super Deals" and
+  // "SmartStore Plus" are views rather than categories: they clear the filter.
+  navCategories: { name: string; icon: string; isHot?: boolean; isGold?: boolean }[] = [
     { name: 'Super Deals', icon: '⚡', isHot: true },
-    { name: 'Mobiles', icon: '📱' },
-    { name: 'Electronics', icon: '💻' },
-    { name: 'Fashion', icon: '👗' },
-    { name: 'Home & Kitchen', icon: '🏠' },
-    { name: 'Audio', icon: '🎧' },
     { name: 'SmartStore Plus', icon: '✨', isGold: true }
   ];
 
@@ -89,6 +102,7 @@ export class NavbarComponent implements OnInit {
     private route: ActivatedRoute,
     private cartService: CartService,
     private addressService: AddressService,
+    private productService: ProductService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.isBrowser = isPlatformBrowser(this.platformId);
@@ -101,6 +115,10 @@ export class NavbarComponent implements OnInit {
 
     this.SharedService.selectedCategory$.subscribe((cat) => {
       this.activeCategory = cat || '';
+    });
+
+    this.productService.products$.subscribe((list) => {
+      this.buildNavCategories(list || []);
     });
 
     if (this.isBrowser) {
@@ -213,6 +231,37 @@ export class NavbarComponent implements OnInit {
   clearSearch() {
     this.searchValue = '';
     this.SharedService.Search('');
+  }
+
+  private buildNavCategories(products: { category?: string }[]): void {
+    // Keyed by lowercase so "Shoes" and "shoes" collapse into one tab; the
+    // first spelling seen supplies the label.
+    const seen = new Map<string, string>();
+    for (const product of products) {
+      const raw = (product.category || '').trim();
+      if (!raw) continue;
+      const key = raw.toLowerCase();
+      if (!seen.has(key)) seen.set(key, raw.replace(/\b\w/g, (c) => c.toUpperCase()));
+    }
+
+    if (seen.size === 0) return; // keep the current tabs until products arrive
+
+    // A category held in sessionStorage from an earlier visit may no longer
+    // exist in the catalogue. Leaving it selected shows an empty grid with no
+    // hint as to why, so drop the filter instead.
+    if (this.activeCategory && !seen.has(this.activeCategory.toLowerCase())) {
+      this.SharedService.setCategory('');
+    }
+
+    const derived = [...seen.entries()]
+      .sort((a, b) => a[1].localeCompare(b[1]))
+      .map(([key, label]) => ({ name: label, icon: this.categoryIcons[key] || '🏷️' }));
+
+    this.navCategories = [
+      { name: 'Super Deals', icon: '⚡', isHot: true },
+      ...derived,
+      { name: 'SmartStore Plus', icon: '✨', isGold: true }
+    ];
   }
 
   selectCategory(categoryName: string) {

@@ -2,41 +2,85 @@ import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { isPlatformBrowser } from '@angular/common';
 import { MOCK_PRODUCTS, ProductItem } from './mock-products';
+import { ApiService } from './api.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ProductService {
-  private readonly STORAGE_KEY = 'smartstore_master_products';
+  // Bumped to _v2 when the catalogue moved from MOCK_PRODUCTS to the API.
+  // Browsers that used the app before still hold a cache of the sample data
+  // under the old key, which would otherwise mask the real products forever.
+  private readonly STORAGE_KEY = 'smartstore_master_products_v2';
   private isBrowser: boolean;
 
   private productsSubject = new BehaviorSubject<ProductItem[]>([]);
   products$ = this.productsSubject.asObservable();
 
-  constructor(@Inject(PLATFORM_ID) private platformId: Object) {
+  /** False until the first API response — or its failure — has been handled. */
+  hasLoaded = false;
+
+  constructor(
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private api: ApiService
+  ) {
     this.isBrowser = isPlatformBrowser(this.platformId);
     this.initializeProducts();
   }
 
   private initializeProducts(): void {
-    if (this.isBrowser) {
-      try {
-        const stored = localStorage.getItem(this.STORAGE_KEY);
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            this.productsSubject.next(parsed);
-            return;
-          }
-        }
-      } catch (e) {
-        console.warn('Failed to parse stored products, initializing from mock:', e);
-      }
+    // Nothing to fetch while server-rendering; the browser loads the
+    // catalogue once it hydrates.
+    if (!this.isBrowser) return;
+
+    // Show the previous catalogue straight away so the grid is not empty
+    // while the request is in flight — the API's free tier can take close to
+    // a minute to wake from idle.
+    const cached = this.readCache();
+    if (cached.length > 0) {
+      this.productsSubject.next(cached);
     }
 
-    // Default initial seed
-    const seeded = this.enrichProductList(MOCK_PRODUCTS);
-    this.saveProducts(seeded);
+    this.loadFromApi(cached);
+  }
+
+  private loadFromApi(fallback: ProductItem[]): void {
+    this.api.getAllproducts().subscribe({
+      next: (list) => {
+        this.hasLoaded = true;
+        // An empty catalogue is a legitimate answer, so it is stored as-is
+        // rather than being papered over with the sample data.
+        this.saveProducts(this.enrichProductList(list));
+      },
+      error: (err) => {
+        this.hasLoaded = true;
+        console.error('Could not load products from the API:', err);
+        // Fall back to whatever was cached, and only to the samples when
+        // there is no cache either, so the storefront still renders.
+        if (fallback.length === 0) {
+          this.saveProducts(this.enrichProductList(MOCK_PRODUCTS));
+        }
+      }
+    });
+  }
+
+  private readCache(): ProductItem[] {
+    if (!this.isBrowser) return [];
+    try {
+      const stored = localStorage.getItem(this.STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {
+      console.warn('Ignoring unreadable product cache:', e);
+    }
+    return [];
+  }
+
+  /** Re-read the catalogue from the API, leaving the current list on screen until it lands. */
+  refresh(): void {
+    this.loadFromApi(this.productsSubject.value);
   }
 
   private enrichProductList(list: any[]): ProductItem[] {
@@ -75,8 +119,8 @@ export class ProductService {
         freeShipping: p.freeShipping !== undefined ? p.freeShipping : true,
         isAssured: p.isAssured !== undefined ? p.isAssured : true,
         isBestSeller: p.isBestSeller !== undefined ? p.isBestSeller : false,
-        Returanable: true,
-        Retrundays: 7
+        Returanable: p.Returanable !== undefined ? !!p.Returanable : true,
+        Retrundays: p.Retrundays !== undefined ? Number(p.Retrundays) : 7
       };
     });
   }
@@ -203,7 +247,6 @@ export class ProductService {
   }
 
   resetToDefaults(): void {
-    const seeded = this.enrichProductList(MOCK_PRODUCTS);
-    this.saveProducts(seeded);
+    this.refresh();
   }
 }

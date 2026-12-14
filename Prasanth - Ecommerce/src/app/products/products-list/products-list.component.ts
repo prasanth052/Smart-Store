@@ -199,7 +199,10 @@ export class ProductsListComponent implements OnInit, OnDestroy, AfterViewInit {
     this.loadError = '';
 
     this.productService.products$.subscribe((list) => {
-      if (Array.isArray(list) && list.length > 0) {
+      // Until the first response lands the subject still holds its empty
+      // seed; processing that would replace the skeleton with a misleading
+      // "no products found" before the API has had a chance to answer.
+      if (Array.isArray(list) && (list.length > 0 || this.productService.hasLoaded)) {
         this.processProducts(list);
       }
     });
