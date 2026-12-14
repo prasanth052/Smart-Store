@@ -41,11 +41,15 @@ runs inside that subfolder.
 4. Deploy, then confirm:
 
 ```bash
-curl https://smart-store-api.onrender.com/health
+curl https://smart-store-api-oz8b.onrender.com/health
 ```
 
 Expect `{"status":"ok","database":"connected",...}`. If `database` says
 `disconnected`, the Atlas network allowlist or `MONGO_URI` is wrong.
+
+Note the hostname: Render appends a random suffix when a service name is already
+taken globally, so this service is `smart-store-api-oz8b`, not `smart-store-api`.
+Take the real URL from the service page rather than assuming it from the name.
 
 Setting it up manually instead of via the blueprint: **Root Directory** =
 `BackEnd Mongodb`, build command `npm install`, start command `npm start`,
@@ -61,7 +65,7 @@ this.
    so `apiUrl` is the real Render URL from step 2, including `/api`:
 
    ```ts
-   apiUrl: 'https://smart-store-api.onrender.com/api'
+   apiUrl: 'https://smart-store-api-oz8b.onrender.com/api'
    ```
 
    Angular inlines this at build time, so changing it later requires a redeploy.
