@@ -254,17 +254,24 @@ export class ProductaddComponent implements OnInit {
     // 1. Add to client-side master store (accessible offline & throughout UI)
     const created = this.productService.addProduct(newProduct);
 
-    // 2. Sync to MongoDB backend if server is active
-    try {
-      this.adminService.addProduct(newProduct).subscribe({
-        next: (res) => console.log('Product and image synced to MongoDB successfully:', res),
-        error: (err) => console.warn('MongoDB API offline, saved in local master store:', err.message)
-      });
-    } catch (e) {
-      // safe fallback
-    }
-
-    alert(`Product "${created.productName}" added successfully with local image!`);
-    this.router.navigate(['/admin/prodctmanage']);
+    // 2. Persist to MongoDB. A failure here used to be a console warning
+    //    behind an unconditional success alert, which is how the wrong
+    //    endpoint went unnoticed — say so instead.
+    this.adminService.addProduct(newProduct).subscribe({
+      next: () => {
+        this.productService.refresh();
+        alert(`Product "${created.productName}" added successfully!`);
+        this.router.navigate(['/admin/prodctmanage']);
+      },
+      error: (err) => {
+        const body = err?.error;
+        const detail = Array.isArray(body?.details) && body.details.length
+          ? body.details.join(', ')
+          : body?.error || body?.message || err?.message || 'Unknown error';
+        alert(
+          `"${created.productName}" was saved on this device only — the server rejected it:\n\n${detail}`
+        );
+      }
+    });
   }
 }

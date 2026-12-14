@@ -14,6 +14,12 @@ export class AdminserviceService {
   }
 
   addProduct(productData: any) {
-    return this.http.post<any>(`${environment.apiUrl}/products/addproduct`, productData);
+    // Products are created on POST /products. There has never been an
+    // /addproduct route, so the previous path 404'd on every attempt.
+    return this.http.post<any>(`${environment.apiUrl}/products`, productData);
+  }
+
+  deleteProduct(id: string) {
+    return this.http.delete<any>(`${environment.apiUrl}/products/${id}`);
   }
 }

@@ -1,5 +1,6 @@
 import { Component, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { PRODUCT_CATEGORIES } from '../../core/product-categories';
+import { AdminserviceService } from '../service/adminservice.service';
 import { Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
 import { MatTableDataSource } from '@angular/material/table';
@@ -32,6 +33,7 @@ export class ProductManageComponent implements OnInit {
 
   constructor(
     private productService: ProductService,
+    private adminService: AdminserviceService,
     private router: Router,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
@@ -111,26 +113,81 @@ export class ProductManageComponent implements OnInit {
     reader.readAsDataURL(file);
   }
 
+  /**
+   * Only the fields the API actually stores. sku, costPrice, margin and the
+   * other enrichment values exist on the client alone, and echoing _id back
+   * makes MongoDB reject the write as a change to an immutable field.
+   */
+  private toUpdatePayload(product: any): any {
+    return {
+      id: product._id,
+      productName: product.productName,
+      brand: product.brand,
+      category: product.category,
+      basePrice: Number(product.basePrice),
+      discount: Number(product.discount) || 0,
+      stock: Number(product.stock),
+      images: product.images
+    };
+  }
+
+  /** Pull something readable out of the API's error shapes. */
+  private describeError(err: any): string {
+    const body = err?.error;
+    if (Array.isArray(body?.details) && body.details.length) return body.details.join(', ');
+    return body?.error || body?.message || err?.message || 'Unknown error';
+  }
+
   saveProductEdit(): void {
     if (!this.editingProduct) return;
+    const name = this.editingProduct.productName;
 
-    this.productService.updateProduct(this.editingProduct);
-    alert(`Product "${this.editingProduct.productName}" updated successfully!`);
-    this.closeEditModal();
+    this.adminService.updateProduct(this.toUpdatePayload(this.editingProduct)).subscribe({
+      next: () => {
+        // Re-read from the API rather than trusting the local copy, so the
+        // grid shows what was actually stored.
+        this.productService.refresh();
+        alert(`Product "${name}" updated successfully!`);
+        this.closeEditModal();
+      },
+      error: (err) => {
+        // Leave the modal open so the edit is not lost.
+        alert(`Could not update "${name}": ${this.describeError(err)}`);
+      }
+    });
   }
 
   // Quick Restock on row
   quickRestock(product: any, amount: number): void {
-    this.productService.restockProduct(product._id, amount);
-    alert(`Restocked +${amount} units for ${product.productName}.`);
+    const newStock = Math.max(0, Number(product.stock || 0) + amount);
+
+    this.adminService.updateProduct({ id: product._id, stock: newStock }).subscribe({
+      next: () => {
+        this.productService.refresh();
+        alert(`Restocked +${amount} units for ${product.productName}.`);
+      },
+      error: (err) => {
+        alert(`Could not restock ${product.productName}: ${this.describeError(err)}`);
+      }
+    });
   }
 
   // Delete product
   deleteProduct(product: any): void {
-    if (confirm(`Are you sure you want to remove "${product.productName}" from the catalog?`)) {
-      this.productService.deleteProduct(product._id);
-      alert(`Product "${product.productName}" has been removed from catalog.`);
-    }
+    const ok = confirm(
+      `Remove "${product.productName}" from the catalog?\n\nThis deletes it from the database and cannot be undone.`
+    );
+    if (!ok) return;
+
+    this.adminService.deleteProduct(product._id).subscribe({
+      next: () => {
+        this.productService.refresh();
+        alert(`Product "${product.productName}" has been removed from catalog.`);
+      },
+      error: (err) => {
+        alert(`Could not delete ${product.productName}: ${this.describeError(err)}`);
+      }
+    });
   }
 
   // Computed metrics

@@ -168,6 +168,48 @@ router.post("/updateproduct", async (req, res) => {
       message: "Product updated successfully",
       product: updateProduct,
     });
-  } catch (error) { }
+  } catch (error) {
+    // This catch used to be empty, so a thrown error sent no response at all
+    // and the caller hung until it gave up. A malformed id was enough to
+    // trigger it.
+    if (error.name === 'CastError') {
+      return res.status(400).json({ error: `Invalid product id: ${req.body.id}` });
+    }
+
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({
+        error: 'Mongoose validation failed',
+        details: Object.values(error.errors).map(e => e.message)
+      });
+    }
+
+    return res.status(500).json({
+      error: 'Could not update the product',
+      message: error.message
+    });
+  }
 });
+
+router.delete("/:id", async (req, res) => {
+  try {
+    const deleted = await Product.findByIdAndDelete(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ error: "Product not found." });
+    }
+    res.json({
+      message: "Product deleted successfully",
+      product: deleted
+    });
+  } catch (error) {
+    if (error.name === 'CastError') {
+      return res.status(400).json({ error: `Invalid product id: ${req.params.id}` });
+    }
+
+    return res.status(500).json({
+      error: 'Could not delete the product',
+      message: error.message
+    });
+  }
+});
+
 module.exports = router;
